@@ -1,0 +1,428 @@
+<!DOCTYPE html><html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Ευζωία: διαδραστικός οδηγός για το σάκχαρο"><meta name="theme-color" content="#5c1612"><title>Ευζωία Σάκχαρο</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@500;700;800&family=Fira+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one calm reading column; each section is one interactive "station" the patient taps through */
+:root{
+  --bg:#f7f6f1; --surface:#ffffff; --surface-2:#eef0e4;
+  --fg:#22231d; --muted:#5d6152; --line:#d9dbcc;
+  --brand:#5c1612; --brand-soft:#f3e3e1;
+  --olive:#5f6f2a; --olive-soft:#e4e9cf;
+  --veg:#6f9a3a; --protein:#b5622e; --grain:#d6a63c; --water:#3d7fa6;
+  --ok:#2f7a3d; --ok-soft:#dcefdc; --bad:#a3302a; --bad-soft:#f6dedc;
+  --font-display:"Commissioner","Fira Sans",system-ui,sans-serif;
+  --font-body:"Fira Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#171812; --surface:#212219; --surface-2:#2a2c20;
+  --fg:#ecebe3; --muted:#b0b3a2; --line:#3a3c2f;
+  --brand:#e59a92; --brand-soft:#3a2120;
+  --olive:#b8c97a; --olive-soft:#2f3520;
+  --veg:#8dbb55; --protein:#d98852; --grain:#e3bb5c; --water:#6fb0d6;
+  --ok:#7cc488; --ok-soft:#1f3322; --bad:#ec8a83; --bad-soft:#3b2221;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#171812; --surface:#212219; --surface-2:#2a2c20;
+  --fg:#ecebe3; --muted:#b0b3a2; --line:#3a3c2f;
+  --brand:#e59a92; --brand-soft:#3a2120;
+  --olive:#b8c97a; --olive-soft:#2f3520;
+  --veg:#8dbb55; --protein:#d98852; --grain:#e3bb5c; --water:#6fb0d6;
+  --ok:#7cc488; --ok-soft:#1f3322; --bad:#ec8a83; --bad-soft:#3b2221;
+  color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:17px;line-height:1.6}
+.ez{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:2rem 4rem;display:flex;flex-direction:column;gap:3rem}
+.ez h1,.ez h2,.ez h3{font-family:var(--font-display);line-height:1.2;text-wrap:balance;margin:0}
+.ez h1{font-size:clamp(2rem,6vw,2.8rem);font-weight:800;color:var(--brand)}
+.ez h2{font-size:1.55rem;font-weight:700}
+.ez h3{font-size:1.1rem;font-weight:700}
+.ez p{margin:0}
+.eyebrow{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--olive);font-weight:600}
+.sec{display:flex;flex-direction:column;gap:1rem}
+.sec>.intro{color:var(--muted);max-width:62ch}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--water);outline-offset:2px;border-radius:6px}
+
+/* hero */
+.hero{display:flex;flex-direction:column;gap:1rem}
+.hero .lead{font-size:1.12rem;max-width:60ch}
+.jump{display:flex;flex-wrap:wrap;gap:.5rem}
+.jump a{display:inline-flex;align-items:center;gap:.4rem;padding:.5rem .9rem;border-radius:999px;background:var(--olive-soft);color:var(--fg);text-decoration:none;font-weight:500;font-size:.95rem}
+.jump a:hover{background:var(--surface-2)}
+.note{background:var(--brand-soft);border-left:4px solid var(--brand);padding:.9rem 1rem;border-radius:0 10px 10px 0;font-size:.98rem}
+
+/* plate */
+.plate-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.5rem;align-items:center}
+@media (max-width:620px){.plate-wrap{grid-template-columns:1fr}}
+.plate-svg{width:100%;max-width:340px;justify-self:center}
+.plate-svg .seg{cursor:pointer;transition:transform .2s ease,opacity .2s}
+.plate-svg .seg:hover,.plate-svg .seg.on{transform:scale(1.04)}
+.plate-svg .seg:not(.on){opacity:.82}
+.plate-svg text{font-family:var(--font-display);font-weight:700;pointer-events:none}
+.plate-panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1.2rem;display:flex;flex-direction:column;gap:.6rem;min-width:0}
+.plate-panel .big{font-size:2rem;line-height:1}
+.plate-panel ul{margin:0;padding-left:1.1rem}
+.plate-btns{display:flex;flex-wrap:wrap;gap:.4rem}
+.plate-btns button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:.35rem .8rem;font-size:.9rem}
+.plate-btns button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+
+/* frequency tabs */
+.tabs{display:flex;gap:.4rem;flex-wrap:wrap}
+.tabs button{border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:.55rem 1rem;font-weight:600}
+.tabs button[aria-selected="true"]{border-color:var(--olive);background:var(--olive-soft)}
+.foods{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.75rem}
+.food{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.9rem;display:flex;gap:.75rem;align-items:flex-start}
+.food .ic{font-size:1.9rem;line-height:1}
+.food b{display:block;font-family:var(--font-display)}
+.food span{color:var(--muted);font-size:.93rem;line-height:1.45}
+.freq-tag{display:inline-block;margin-top:.3rem;font-size:.8rem;font-weight:600;padding:.1rem .5rem;border-radius:6px;background:var(--surface-2);color:var(--fg)}
+
+/* swaps */
+.swaps{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:.75rem}
+.swap{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:1rem;text-align:left;display:flex;flex-direction:column;gap:.4rem;min-height:132px}
+.swap .lbl{font-size:.75rem;letter-spacing:.07em;text-transform:uppercase;font-weight:600;color:var(--bad)}
+.swap .ic{font-size:1.7rem;line-height:1}
+.swap .hint{margin-top:auto;font-size:.82rem;color:var(--muted)}
+.swap[aria-pressed="true"]{background:var(--ok-soft);border-color:var(--ok)}
+.swap[aria-pressed="true"] .lbl{color:var(--ok)}
+.salt-fact{display:flex;gap:1rem;align-items:center;background:var(--surface-2);border-radius:12px;padding:1rem}
+.salt-fact .num{font-family:var(--font-display);font-weight:800;font-size:2.2rem;color:var(--brand);white-space:nowrap}
+
+/* quiz */
+.quiz{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1.25rem;display:flex;flex-direction:column;gap:1rem}
+.q-top{display:flex;justify-content:space-between;align-items:center;gap:1rem;font-size:.9rem;color:var(--muted)}
+.dots{display:flex;gap:.3rem}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line);display:block}
+.dots i.done{background:var(--olive)}
+.opts{display:flex;flex-direction:column;gap:.5rem}
+.opts button{border:2px solid var(--line);background:var(--bg);border-radius:10px;padding:.7rem .9rem;text-align:left}
+.opts button:hover:not(:disabled){border-color:var(--olive)}
+.opts button.right{border-color:var(--ok);background:var(--ok-soft)}
+.opts button.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opts button:disabled{cursor:default}
+.fb{padding:.8rem 1rem;border-radius:10px;background:var(--surface-2)}
+.btn{align-self:flex-start;background:var(--brand);color:var(--bg);border:0;border-radius:10px;padding:.65rem 1.2rem;font-weight:600}
+
+/* challenge */
+.goals{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.6rem}
+.goal{border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:.8rem .9rem;text-align:left;display:flex;gap:.6rem;align-items:center}
+.goal .ic{font-size:1.5rem}
+.goal[aria-pressed="true"]{border-color:var(--brand);background:var(--brand-soft)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.4rem}
+.day{border:2px solid var(--line);background:var(--surface);border-radius:10px;padding:.5rem 0;display:flex;flex-direction:column;align-items:center;gap:.15rem;font-size:.85rem}
+.day .mark{font-size:1.2rem;height:1.4rem}
+.day[aria-pressed="true"]{border-color:var(--ok);background:var(--ok-soft)}
+.progress{font-weight:600}
+
+/* accordions */
+details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:0 1rem}
+details+details{margin-top:.6rem}
+summary{cursor:pointer;padding:.9rem 0;font-family:var(--font-display);font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:1rem}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:1.3rem;line-height:1;color:var(--olive)}
+details[open] summary::after{content:"−"}
+details .body{padding-bottom:1rem;display:flex;flex-direction:column;gap:.5rem}
+details ul{margin:0;padding-left:1.1rem}
+.sources{font-size:.88rem;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* activity extras */
+.calc{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1.2rem;display:flex;flex-direction:column;gap:1rem}
+.calc-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem}
+.calc label{display:flex;flex-direction:column;gap:.35rem;font-weight:500;font-size:.95rem}
+.calc label small{color:var(--muted);font-weight:400}
+.stepper{display:flex;align-items:center;gap:.5rem}
+.stepper button{width:2.4rem;height:2.4rem;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:1.2rem;font-weight:600}
+.stepper output{min-width:4.5rem;text-align:center;font-family:var(--font-display);font-weight:700;font-size:1.25rem;font-variant-numeric:tabular-nums}
+.bar{height:22px;border-radius:999px;background:var(--surface-2);overflow:hidden;position:relative}
+.bar i{display:block;height:100%;background:var(--olive);border-radius:999px;transition:width .3s}
+.bar.done i{background:var(--ok)}
+.total{font-family:var(--font-display);font-weight:800;font-size:2rem;color:var(--brand);font-variant-numeric:tabular-nums}
+.sort{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.75rem}
+.act{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.9rem;display:flex;flex-direction:column;gap:.5rem}
+.act .ic{font-size:1.6rem;line-height:1}
+.act .ch{display:flex;gap:.4rem}
+.act .ch button{flex:1;border:2px solid var(--line);background:var(--bg);border-radius:8px;padding:.35rem;font-size:.88rem;font-weight:600}
+.act .ch button.right{border-color:var(--ok);background:var(--ok-soft)}
+.act .ch button.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.act .ex{font-size:.88rem;color:var(--muted)}
+.talk{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.75rem}
+.talk div{border-radius:12px;padding:1rem;background:var(--surface-2)}
+.talk b{font-family:var(--font-display);display:block;font-size:1.05rem}
+.ex-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.75rem}
+.exc{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:1rem;display:flex;flex-direction:column;gap:.35rem}
+.exc b{font-family:var(--font-display)}
+.exc span{color:var(--muted);font-size:.93rem}
+.plan{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.4rem}
+.pday{border:2px solid var(--line);background:var(--surface);border-radius:10px;padding:.5rem .2rem;display:flex;flex-direction:column;align-items:center;gap:.2rem;font-size:.82rem}
+.pday b{font-family:var(--font-display);font-size:1rem;font-variant-numeric:tabular-nums}
+.pday.on{border-color:var(--ok);background:var(--ok-soft)}
+.pday.str{box-shadow:inset 0 -4px 0 var(--protein)}
+.safety{background:var(--bad-soft);border-left:4px solid var(--bad);padding:.9rem 1rem;border-radius:0 10px 10px 0}
+.safety ul{margin:.4rem 0 0;padding-left:1.1rem}
+
+/* sleep extras */
+.tm{font:inherit;font-size:1.3rem;font-family:var(--font-display);font-weight:700;padding:.5rem .7rem;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);max-width:11rem}
+.scale{display:flex;flex-direction:column;gap:.3rem}
+.ticks{display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.ticks .goal-t{color:var(--ok);font-weight:700}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.6rem}
+.chk{display:flex;gap:.75rem;align-items:flex-start;text-align:left;border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:.8rem .9rem}
+.chk .box{flex:none;width:1.5rem;height:1.5rem;border-radius:6px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:.9rem;color:var(--ok);background:var(--bg)}
+.chk strong{display:block;font-weight:600;line-height:1.35}
+.chk small{display:block;color:var(--muted);font-size:.88rem;margin-top:.3rem;line-height:1.4}
+.chk[aria-pressed="true"]{border-color:var(--ok);background:var(--ok-soft)}
+.chk[aria-pressed="true"] .box{border-color:var(--ok)}
+.help{margin:0;padding-left:1.2rem;display:flex;flex-direction:column;gap:.4rem}
+p.safety,p.note{margin:0}
+
+/* smoking extras */
+.tl{display:flex;flex-wrap:wrap;gap:.4rem}
+.tl-b{border:2px solid var(--line);background:var(--surface);border-radius:999px;padding:.4rem .85rem;font-weight:600;font-size:.92rem}
+.tl-b.past{border-color:var(--ok);background:var(--ok-soft)}
+.tl-b[aria-pressed="true"]{background:var(--ok);color:var(--bg);border-color:var(--ok)}
+.money{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem}
+.money>div{background:var(--surface-2);border-radius:12px;padding:.8rem;display:flex;flex-direction:column}
+.money small{color:var(--muted)}
+.money .total{font-size:clamp(1.3rem,5vw,2rem)}
+.breath{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1.5rem;display:flex;flex-direction:column;align-items:center;gap:.6rem;text-align:center}
+.orb{width:120px;height:120px;border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--water),var(--olive));opacity:.85;transform:scale(.6);transition:transform 4s ease-in-out}
+.orb.in{transform:scale(1);transition-duration:4s}
+.orb.hold{transform:scale(1);transition-duration:.2s}
+.orb.out{transform:scale(.6);transition-duration:6s}
+.b-txt{font-family:var(--font-display);font-weight:700;font-size:1.15rem;margin:0}
+.b-time{font-variant-numeric:tabular-nums;color:var(--muted);margin:0}
+.btn{align-self:center}
+#ez-smoking .quiz .btn{align-self:flex-start}
+/* bp extras */
+.inrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.8rem}
+.inrow label{display:flex;flex-direction:column;gap:.3rem;font-weight:500;font-size:.95rem}
+.inrow input{font:inherit;font-size:1.25rem;font-family:var(--font-display);font-weight:700;padding:.45rem .7rem;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);width:100%;box-sizing:border-box}
+.tgl{display:flex;gap:.6rem;align-items:center;font-size:.95rem}
+.tgl input{width:1.3rem;height:1.3rem;accent-color:var(--olive)}
+.res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+@media (max-width:520px){.res{grid-template-columns:1fr}}
+.res>div{background:var(--surface-2);border-radius:12px;padding:.8rem;display:flex;flex-direction:column}
+.res small{color:var(--muted)}
+.bands{display:flex;flex-direction:column;gap:.3rem;font-size:.9rem}
+.bands div{display:grid;grid-template-columns:1fr 3rem;gap:.5rem;align-items:center;padding:.4rem .6rem;border-radius:8px;border:2px solid transparent;font-variant-numeric:tabular-nums;background:var(--surface)}
+.bands div.on{border-color:var(--brand);background:var(--brand-soft);font-weight:600}
+.alert{background:var(--bad-soft);border-left:4px solid var(--bad);padding:.9rem 1rem;border-radius:0 10px 10px 0;margin:0}
+.eff{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.7rem}
+.eff button{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:1rem;text-align:left;display:flex;flex-direction:column;gap:.35rem;min-height:120px}
+.eff .ic{font-size:1.6rem;line-height:1}
+.eff b{font-family:var(--font-display)}
+.eff .mm{display:none;font-family:var(--font-display);font-weight:800;font-size:1.5rem;color:var(--ok)}
+.eff .d{display:none;font-size:.88rem;color:var(--muted)}
+.eff .hint{margin-top:auto;font-size:.8rem;color:var(--muted)}
+.eff button[aria-pressed="true"]{background:var(--ok-soft);border-color:var(--ok)}
+.eff button[aria-pressed="true"] .mm,.eff button[aria-pressed="true"] .d{display:block}
+.eff button[aria-pressed="true"] .hint{display:none}
+.log-form{display:flex;flex-wrap:wrap;gap:.6rem;align-items:flex-end}
+.log-form label{display:flex;flex-direction:column;gap:.25rem;font-size:.92rem;font-weight:500}
+.log-form input{font:inherit;font-size:1.05rem;padding:.45rem .6rem;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg)}
+.log-form .num{width:5.5rem}
+.loglist{display:flex;flex-wrap:wrap;gap:.4rem;font-size:.88rem}
+.loglist span{background:var(--surface-2);border-radius:8px;padding:.25rem .55rem;display:inline-flex;gap:.4rem;align-items:center;font-variant-numeric:tabular-nums}
+.loglist button{border:0;background:none;color:var(--muted);padding:0 .1rem;font-size:1rem;line-height:1}
+.risk{padding:.9rem 1rem;border-radius:12px;font-weight:500;margin:0}
+.risk.g{background:var(--ok-soft)}.risk.r{background:var(--bad-soft)}
+.seg2{display:flex;gap:.4rem;flex-wrap:wrap}
+.seg2 button{border:2px solid var(--line);background:var(--surface);border-radius:10px;padding:.45rem 1rem;font-weight:600}
+.seg2 button[aria-pressed="true"]{border-color:var(--olive);background:var(--olive-soft)}
+.rng{width:100%;border-collapse:collapse;font-size:.93rem;background:var(--surface);border-radius:12px;overflow:hidden}
+.rng th,.rng td{padding:.55rem .6rem;border-bottom:1px solid var(--line);text-align:left}
+.rng th{background:var(--surface-2);font-family:var(--font-display)}
+.rng td:first-child{font-weight:600}
+.big5{display:flex;gap:1rem;align-items:center;background:var(--brand);color:var(--bg);border-radius:14px;padding:1.1rem 1.2rem}
+.big5 b{font-family:var(--font-display);font-weight:800;font-size:2.4rem;line-height:1;white-space:nowrap}
+</style>
+<style>body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style></head><body><div class="ez" id="ez-glu">
+
+  <header class="hero">
+    <span class="eyebrow">Ευζωία · Σάκχαρο</span>
+    <h1>Σταθερό σάκχαρο, σταθερή ενέργεια</h1>
+    <p class="lead">Το σάκχαρο του αίματος είναι ένα από τα 8 βασικά στοιχεία υγείας της καρδιάς («Life's Essential 8»). Το αυξημένο σάκχαρο, ακόμη και πριν γίνει διαβήτης, επιβαρύνει σιγά σιγά τα αγγεία της καρδιάς, των νεφρών, των ματιών και των νεύρων. Συχνά <strong>δεν δίνει συμπτώματα</strong> για χρόνια. Τα καλά νέα: ο προδιαβήτης μπορεί να γυρίσει πίσω.</p>
+    <nav class="jump" aria-label="Ενότητες σελίδας">
+      <a href="#check">🩸 Οι τιμές μου</a>
+      <a href="#prevent">🛡️ Πρόληψη</a>
+      <a href="#plate">🍽️ Στο πιάτο</a>
+      <a href="#habits">✅ Συνήθειες</a>
+      <a href="#myths">❓ Μύθοι</a>
+    </nav>
+  </header>
+
+  <section class="sec" id="check">
+    <span class="eyebrow">Βήμα 1</span>
+    <h2>Τι δείχνουν οι εξετάσεις μου</h2>
+    <p class="intro">Δύο εξετάσεις αίματος δείχνουν το σάκχαρο: η <strong>γλυκόζη νηστείας</strong> (το σάκχαρο εκείνη τη στιγμή, μετά από 8 ώρες χωρίς φαγητό) και η <strong>γλυκοζυλιωμένη αιμοσφαιρίνη, HbA1c</strong> (ο μέσος όρος των τελευταίων περίπου 3 μηνών).</p>
+    <table class="rng">
+      <tr><th></th><th>Γλυκόζη νηστείας (mg/dL)</th><th>HbA1c (%)</th></tr>
+      <tr><td style="color:var(--ok)">Φυσιολογικό</td><td>κάτω από 100</td><td>κάτω από 5,7</td></tr>
+      <tr><td>Προδιαβήτης</td><td>100–125</td><td>5,7–6,4</td></tr>
+      <tr><td style="color:var(--bad)">Διαβήτης</td><td>126 και πάνω</td><td>6,5 και πάνω</td></tr>
+    </table>
+    <p class="intro" style="font-size:.93rem">Η διάγνωση χρειάζεται επιβεβαίωση με δεύτερη εξέταση και τη θέτει ο γιατρός σας.</p>
+    <h3>Υπολογίζω τους βαθμούς μου στο LE8</h3>
+    <div class="calc">
+      <div class="seg2" role="group" aria-label="Διαβήτης">
+        <button type="button" data-dm="0" aria-pressed="true">Δεν έχω διαβήτη</button>
+        <button type="button" data-dm="1" aria-pressed="false">Έχω διαβήτη</button>
+      </div>
+      <div class="inrow">
+        <label for="fbg" id="fbg-l">Γλυκόζη νηστείας (mg/dL)<input id="fbg" type="number" inputmode="numeric" min="40" max="500" placeholder="π.χ. 104"></label>
+        <label for="a1c">HbA1c (%)<input id="a1c" type="number" inputmode="decimal" step="0.1" min="3" max="18" placeholder="π.χ. 5,8"></label>
+      </div>
+      <div class="res" aria-live="polite">
+        <div><span class="total" id="cat" style="font-size:1.25rem">–</span><small>κατηγορία</small></div>
+        <div><span class="total" id="pts">–</span><small>βαθμοί LE8 για το σάκχαρο (από 100)</small></div>
+      </div>
+      <p class="intro" style="font-size:.92rem" id="note"></p>
+    </div>
+  </section>
+
+  <section class="sec" id="prevent">
+    <span class="eyebrow">Βήμα 2</span>
+    <h2>Ο προδιαβήτης γυρίζει πίσω</h2>
+    <div class="big5"><b>−58%</b><span>Σε μεγάλη μελέτη, άτομα με προδιαβήτη που έχασαν περίπου 7% του βάρους τους και περπατούσαν 150 λεπτά την εβδομάδα μείωσαν τον κίνδυνο διαβήτη κατά 58%.</span></div>
+    <div class="ex-list">
+      <div class="exc"><b>5–7% λιγότερα κιλά</b><span>Για 90 κιλά, περίπου 5–6 κιλά.</span></div>
+      <div class="exc"><b>150 λεπτά κίνηση</b><span>Γρήγορο περπάτημα, 30 λεπτά, 5 μέρες την εβδομάδα.</span></div>
+      <div class="exc"><b>Βόλτα μετά το φαγητό</b><span>10–15 λεπτά περπάτημα μετά το γεύμα βοηθούν να μην ανέβει απότομα το σάκχαρο.</span></div>
+      <div class="exc"><b>Καλός ύπνος</b><span>Ο λίγος ύπνος δυσκολεύει τη ρύθμιση του σακχάρου.</span></div>
+    </div>
+  </section>
+
+  <section class="sec" id="plate">
+    <span class="eyebrow">Βήμα 3</span>
+    <h2>Αλλαγές στο πιάτο για σταθερό σάκχαρο</h2>
+    <p class="intro">Πατήστε κάθε κάρτα για να δείτε την καλύτερη επιλογή.</p>
+    <div class="eff" id="eff"></div>
+    <p class="note"><strong>Η σειρά μετράει:</strong> ξεκινήστε το γεύμα με σαλάτα ή λαχανικά και πρωτεΐνη, και αφήστε το ψωμί, το ρύζι ή τις πατάτες για μετά. Έτσι το σάκχαρο ανεβαίνει πιο ομαλά.</p>
+  </section>
+
+  <section class="sec" id="habits">
+    <span class="eyebrow">Βήμα 4</span>
+    <h2>Οι συνήθειές μου αυτή την εβδομάδα</h2>
+    <p class="intro">Διαλέξτε 1–2. Μένουν αποθηκευμένες μόνο σε αυτή τη συσκευή.</p>
+    <div class="checks" id="hab"></div>
+    <p class="progress" id="hab-msg" aria-live="polite"></p>
+  </section>
+
+  <section class="sec" id="myths">
+    <span class="eyebrow">Βήμα 5</span>
+    <h2>Μύθος ή αλήθεια;</h2>
+    <div class="quiz" id="quiz-box" aria-live="polite"></div>
+  </section>
+
+  <section class="sec">
+    <h2>Χρήσιμο να ξέρετε</h2>
+    <details>
+      <summary>Συμπτώματα που χρειάζονται γιατρό</summary>
+      <div class="body"><p>Πολλή δίψα, συχνοουρία (και τη νύχτα), μεγάλη κούραση, απώλεια βάρους χωρίς λόγο, θολή όραση, πληγές που αργούν να κλείσουν ή συχνές λοιμώξεις. Αν έχετε κάποιο από αυτά, κλείστε ραντεβού με τον γιατρό σας για εξέταση σακχάρου.</p></div>
+    </details>
+    <details>
+      <summary>Παίρνω φάρμακα για τον διαβήτη</summary>
+      <div class="body"><ul>
+        <li>Παίρνετε τα φάρμακα όπως τα έγραψε ο γιατρός και μην τα σταματάτε μόνοι σας.</li>
+        <li>Αν παίρνετε ινσουλίνη ή σουλφονυλουρίες, πριν αλλάξετε πολύ τη διατροφή ή την άσκηση ρωτήστε τον γιατρό σας, γιατί μπορεί να χρειαστεί αλλαγή δόσης.</li>
+        <li>Κάντε κάθε χρόνο έλεγχο ματιών, νεφρών και ποδιών.</li>
+      </ul></div>
+    </details>
+    <details>
+      <summary>Υπογλυκαιμία: ο κανόνας του 15</summary>
+      <div class="body"><p>Αφορά όσους παίρνουν ινσουλίνη ή ορισμένα δισκία. Αν νιώσετε τρέμουλο, εφίδρωση, ταχυπαλμία, ζάλη ή σύγχυση και το σάκχαρο είναι κάτω από 70 mg/dL: πάρτε <strong>15 g γρήγορης ζάχαρης</strong> (π.χ. μισό ποτήρι χυμό ή 3 κουταλάκια ζάχαρη σε νερό), <strong>μετρήστε ξανά σε 15 λεπτά</strong> και επαναλάβετε αν χρειάζεται. Αν το άτομο δεν μπορεί να καταπιεί ή χάνει τις αισθήσεις του, καλέστε το <strong>166</strong>.</p></div>
+    </details>
+    <details>
+      <summary>Πηγές</summary>
+      <div class="body sources"><ul>
+        <li>Lloyd-Jones DM, et al. Life's Essential 8. Circulation. 2022;146(5):e18–e43.</li>
+        <li>American Diabetes Association Professional Practice Committee. Standards of Care in Diabetes. Diabetes Care (ετήσια έκδοση).</li>
+        <li>Knowler WC, et al. Reduction in the incidence of type 2 diabetes with lifestyle intervention or metformin. N Engl J Med. 2002;346(6):393–403.</li>
+      </ul></div>
+    </details>
+  </section>
+</div>
+<script>
+(()=>{
+const $=s=>document.querySelector('#ez-glu '+s), $$=s=>[...document.querySelectorAll('#ez-glu '+s)];
+const store={get(k,f){try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}catch(e){return f}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* LE8 blood glucose scoring */
+let dm=0;
+function calc(){
+  const g=parseFloat($('#fbg').value), a=parseFloat(String($('#a1c').value).replace(',','.'));
+  let cat='–',pts='–',note='';
+  if(!dm){
+    if(a>0||g>0){
+      const pre=(a>=5.7)||(g>=100), hi=(a>=6.5)||(g>=126);
+      if(hi){cat='Υψηλές τιμές';pts=60;note='Τιμές στο εύρος του διαβήτη. Χρειάζεται επανέλεγχος και συζήτηση με τον γιατρό σας. Μέχρι τη διάγνωση, το LE8 τις βαθμολογεί όπως τον προδιαβήτη.'}
+      else if(pre){cat='Προδιαβήτης';pts=60;note='Καλό σημάδι προειδοποίησης: με αλλαγές στον τρόπο ζωής μπορεί να γυρίσει στο φυσιολογικό.'}
+      else{cat='Φυσιολογικό';pts=100;note='Πολύ καλά! Κρατήστε τις καλές συνήθειες.'}
+    }
+  }else{
+    if(a>0){pts=a<7?40:a<8?30:a<9?20:a<10?10:0;cat='Διαβήτης, HbA1c '+String(a).replace('.',',')+'%';note='Στο LE8, όσοι έχουν διαβήτη ξεκινούν από 40 βαθμούς. Κάθε μείωση της HbA1c μετράει. Τον προσωπικό σας στόχο τον ορίζει ο γιατρός σας.'}
+    else if(g>0){note='Για τους βαθμούς LE8 στον διαβήτη χρειάζεται η τιμή της HbA1c.'}
+  }
+  $('#cat').textContent=cat;$('#pts').textContent=pts;$('#note').textContent=note;
+}
+$$('[data-dm]').forEach(b=>b.addEventListener('click',()=>{dm=+b.dataset.dm;$$('[data-dm]').forEach(x=>x.setAttribute('aria-pressed',x===b));calc()}));
+['#fbg','#a1c'].forEach(x=>$(x).addEventListener('input',calc)); calc();
+
+/* swaps */
+const E=[
+ ['🍞','Άσπρο ψωμί','Ψωμί ολικής ή κριθαρένιο παξιμάδι','Οι φυτικές ίνες κάνουν το σάκχαρο να ανεβαίνει πιο αργά.'],
+ ['🧃','Χυμός φρούτων','Ολόκληρο φρούτο','Το φρούτο έχει ίνες και χορταίνει. Ο χυμός ανεβάζει γρήγορα το σάκχαρο.'],
+ ['🥤','Αναψυκτικό','Νερό ή ανθρακούχο χωρίς ζάχαρη','Ένα κουτάκι αναψυκτικό έχει περίπου 7–8 κουταλάκια ζάχαρη.'],
+ ['🍰','Γλυκό στο απόγευμα','Γιαούρτι με φρούτο και λίγα καρύδια','Η πρωτεΐνη και τα καλά λιπαρά κρατούν το σάκχαρο σταθερό.'],
+ ['🍚','Μεγάλη μερίδα ρύζι ή μακαρόνια','¼ πιάτου, ολικής, με όσπρια ή λαχανικά','Η ποσότητα των υδατανθράκων μετράει όσο και το είδος.'],
+ ['🥣','Δημητριακά πρωινού με ζάχαρη','Βρώμη με γάλα ή γιαούρτι','Η βρώμη έχει διαλυτές φυτικές ίνες που σταθεροποιούν το σάκχαρο.']
+];
+$('#eff').innerHTML=E.map(e=>`<button type="button" aria-pressed="false"><span class="ic" aria-hidden="true">${e[0]}</span><b>${e[1]}</b><span class="mm" style="font-size:1.05rem">→ ${e[2]}</span><span class="d">${e[3]}</span><span class="hint">Πατήστε για την καλύτερη επιλογή</span></button>`).join('');
+$$('#eff button').forEach(b=>b.addEventListener('click',()=>b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')));
+
+/* habits */
+const H=[
+ ['Βόλτα 10–15 λεπτά μετά το φαγητό','Ιδανικά μετά το μεσημεριανό και το βραδινό.'],
+ ['Λαχανικά πρώτα σε κάθε γεύμα','Σαλάτα ή λαχανικά πριν το ψωμί.'],
+ ['Νερό αντί για αναψυκτικά και χυμούς','Και ο καφές χωρίς ζάχαρη ή με λιγότερη.'],
+ ['Ολικής άλεσης αντί για λευκά','Ψωμί, ζυμαρικά, ρύζι.'],
+ ['Όσπρια 2–3 φορές την εβδομάδα','Χορταίνουν και ανεβάζουν αργά το σάκχαρο.'],
+ ['Γλυκό μόνο για περιστάσεις','Τις άλλες μέρες, φρούτο.'],
+ ['Ασκήσεις δύναμης 2 φορές την εβδομάδα','Οι μύες «καίνε» γλυκόζη.'],
+ ['7–9 ώρες ύπνο','Ο ύπνος βοηθά τη ρύθμιση του σακχάρου.']
+];
+let hs=store.get('euzoia-glucose-habits',[]);
+function rh(){
+  $('#hab').innerHTML=H.map((x,i)=>`<button type="button" class="chk" data-i="${i}" aria-pressed="${hs.includes(i)}"><span class="box">${hs.includes(i)?'✓':''}</span><span><strong>${x[0]}</strong><small>${x[1]}</small></span></button>`).join('');
+  $('#hab-msg').textContent=hs.length===0?'':hs.length<=2?'Τέλεια επιλογή. Ξεκινήστε από αυτές.':'Διαλέξατε '+hs.length+'. Ίσως είναι πιο εύκολο να ξεκινήσετε με 1–2.';
+  $$('#hab .chk').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.i;hs=hs.includes(i)?hs.filter(x=>x!==i):[...hs,i];store.set('euzoia-glucose-habits',hs);rh()}));
+}
+rh();
+
+/* quiz */
+const Q=[
+ ['Ο διαβήτης τύπου 2 πάντα δίνει συμπτώματα από την αρχή.',false,'Μύθος. Συχνά δεν δίνει κανένα σύμπτωμα για χρόνια. Γι\' αυτό χρειάζεται εξέταση αίματος.'],
+ ['Ο προδιαβήτης μπορεί να γυρίσει στο φυσιολογικό.',true,'Αλήθεια. Με λίγη απώλεια βάρους και τακτική κίνηση, πολλοί άνθρωποι επαναφέρουν το σάκχαρο στο φυσιολογικό.'],
+ ['Αν έχω υψηλό σάκχαρο, πρέπει να κόψω τελείως τα φρούτα.',false,'Μύθος. Τα ολόκληρα φρούτα έχουν θέση σε κάθε διατροφή. Προτιμήστε 2–3 μερίδες την ημέρα, όχι χυμό.'],
+ ['Το μέλι και η καστανή ζάχαρη δεν ανεβάζουν το σάκχαρο.',false,'Μύθος. Ανεβάζουν το σάκχαρο σχεδόν όσο η άσπρη ζάχαρη.'],
+ ['Μια βόλτα μετά το φαγητό βοηθά το σάκχαρο.',true,'Αλήθεια. Οι μύες που δουλεύουν χρησιμοποιούν γλυκόζη, έτσι το σάκχαρο ανεβαίνει λιγότερο μετά το γεύμα.']
+];
+let qi=0,sc=0;
+function rq(){
+  const box=$('#quiz-box');
+  if(qi>=Q.length){box.innerHTML=`<p><strong>Σωστές απαντήσεις: ${sc} από ${Q.length}.</strong> ${sc>=4?'Μπράβο!':'Δείτε ξανά τις εξηγήσεις, αξίζει!'}</p><button type="button" class="btn" id="qr">Ξανά από την αρχή</button>`;$('#qr').onclick=()=>{qi=0;sc=0;rq()};return}
+  const q=Q[qi];
+  box.innerHTML=`<div class="q-top"><span>Ερώτηση ${qi+1} από ${Q.length}</span><span class="dots">${Q.map((_,i)=>`<i class="${i<qi?'done':''}"></i>`).join('')}</span></div><h3>${q[0]}</h3><div class="opts"><button type="button" data-a="1">Αλήθεια</button><button type="button" data-a="0">Μύθος</button></div><div id="qf"></div>`;
+  $$('#quiz-box .opts button').forEach(b=>b.addEventListener('click',()=>{
+    const ok=(b.dataset.a==='1')===q[1]; if(ok)sc++;
+    $$('#quiz-box .opts button').forEach(x=>{x.disabled=true;if((x.dataset.a==='1')===q[1])x.classList.add('right')});
+    if(!ok)b.classList.add('wrong');
+    $('#qf').innerHTML=`<p class="fb">${q[2]}</p><button type="button" class="btn" id="qn" style="margin-top:.8rem">${qi<Q.length-1?'Επόμενη':'Αποτέλεσμα'}</button>`;
+    $('#qn').onclick=()=>{qi++;rq()};
+  }));
+}
+rq();
+})();
+</script>
+</body></html>
