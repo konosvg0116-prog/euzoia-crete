@@ -1,0 +1,429 @@
+<!DOCTYPE html><html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Ευζωία: διαδραστικός οδηγός για την αρτηριακή πίεση"><meta name="theme-color" content="#5c1612"><title>Ευζωία Αρτηριακή Πίεση</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@500;700;800&family=Fira+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one calm reading column; each section is one interactive "station" the patient taps through */
+:root{
+  --bg:#f7f6f1; --surface:#ffffff; --surface-2:#eef0e4;
+  --fg:#22231d; --muted:#5d6152; --line:#d9dbcc;
+  --brand:#5c1612; --brand-soft:#f3e3e1;
+  --olive:#5f6f2a; --olive-soft:#e4e9cf;
+  --veg:#6f9a3a; --protein:#b5622e; --grain:#d6a63c; --water:#3d7fa6;
+  --ok:#2f7a3d; --ok-soft:#dcefdc; --bad:#a3302a; --bad-soft:#f6dedc;
+  --font-display:"Commissioner","Fira Sans",system-ui,sans-serif;
+  --font-body:"Fira Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#171812; --surface:#212219; --surface-2:#2a2c20;
+  --fg:#ecebe3; --muted:#b0b3a2; --line:#3a3c2f;
+  --brand:#e59a92; --brand-soft:#3a2120;
+  --olive:#b8c97a; --olive-soft:#2f3520;
+  --veg:#8dbb55; --protein:#d98852; --grain:#e3bb5c; --water:#6fb0d6;
+  --ok:#7cc488; --ok-soft:#1f3322; --bad:#ec8a83; --bad-soft:#3b2221;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#171812; --surface:#212219; --surface-2:#2a2c20;
+  --fg:#ecebe3; --muted:#b0b3a2; --line:#3a3c2f;
+  --brand:#e59a92; --brand-soft:#3a2120;
+  --olive:#b8c97a; --olive-soft:#2f3520;
+  --veg:#8dbb55; --protein:#d98852; --grain:#e3bb5c; --water:#6fb0d6;
+  --ok:#7cc488; --ok-soft:#1f3322; --bad:#ec8a83; --bad-soft:#3b2221;
+  color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:17px;line-height:1.6}
+.ez{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:2rem 4rem;display:flex;flex-direction:column;gap:3rem}
+.ez h1,.ez h2,.ez h3{font-family:var(--font-display);line-height:1.2;text-wrap:balance;margin:0}
+.ez h1{font-size:clamp(2rem,6vw,2.8rem);font-weight:800;color:var(--brand)}
+.ez h2{font-size:1.55rem;font-weight:700}
+.ez h3{font-size:1.1rem;font-weight:700}
+.ez p{margin:0}
+.eyebrow{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--olive);font-weight:600}
+.sec{display:flex;flex-direction:column;gap:1rem}
+.sec>.intro{color:var(--muted);max-width:62ch}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--water);outline-offset:2px;border-radius:6px}
+
+/* hero */
+.hero{display:flex;flex-direction:column;gap:1rem}
+.hero .lead{font-size:1.12rem;max-width:60ch}
+.jump{display:flex;flex-wrap:wrap;gap:.5rem}
+.jump a{display:inline-flex;align-items:center;gap:.4rem;padding:.5rem .9rem;border-radius:999px;background:var(--olive-soft);color:var(--fg);text-decoration:none;font-weight:500;font-size:.95rem}
+.jump a:hover{background:var(--surface-2)}
+.note{background:var(--brand-soft);border-left:4px solid var(--brand);padding:.9rem 1rem;border-radius:0 10px 10px 0;font-size:.98rem}
+
+/* plate */
+.plate-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.5rem;align-items:center}
+@media (max-width:620px){.plate-wrap{grid-template-columns:1fr}}
+.plate-svg{width:100%;max-width:340px;justify-self:center}
+.plate-svg .seg{cursor:pointer;transition:transform .2s ease,opacity .2s}
+.plate-svg .seg:hover,.plate-svg .seg.on{transform:scale(1.04)}
+.plate-svg .seg:not(.on){opacity:.82}
+.plate-svg text{font-family:var(--font-display);font-weight:700;pointer-events:none}
+.plate-panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1.2rem;display:flex;flex-direction:column;gap:.6rem;min-width:0}
+.plate-panel .big{font-size:2rem;line-height:1}
+.plate-panel ul{margin:0;padding-left:1.1rem}
+.plate-btns{display:flex;flex-wrap:wrap;gap:.4rem}
+.plate-btns button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:.35rem .8rem;font-size:.9rem}
+.plate-btns button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+
+/* frequency tabs */
+.tabs{display:flex;gap:.4rem;flex-wrap:wrap}
+.tabs button{border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:.55rem 1rem;font-weight:600}
+.tabs button[aria-selected="true"]{border-color:var(--olive);background:var(--olive-soft)}
+.foods{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.75rem}
+.food{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.9rem;display:flex;gap:.75rem;align-items:flex-start}
+.food .ic{font-size:1.9rem;line-height:1}
+.food b{display:block;font-family:var(--font-display)}
+.food span{color:var(--muted);font-size:.93rem;line-height:1.45}
+.freq-tag{display:inline-block;margin-top:.3rem;font-size:.8rem;font-weight:600;padding:.1rem .5rem;border-radius:6px;background:var(--surface-2);color:var(--fg)}
+
+/* swaps */
+.swaps{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:.75rem}
+.swap{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:1rem;text-align:left;display:flex;flex-direction:column;gap:.4rem;min-height:132px}
+.swap .lbl{font-size:.75rem;letter-spacing:.07em;text-transform:uppercase;font-weight:600;color:var(--bad)}
+.swap .ic{font-size:1.7rem;line-height:1}
+.swap .hint{margin-top:auto;font-size:.82rem;color:var(--muted)}
+.swap[aria-pressed="true"]{background:var(--ok-soft);border-color:var(--ok)}
+.swap[aria-pressed="true"] .lbl{color:var(--ok)}
+.salt-fact{display:flex;gap:1rem;align-items:center;background:var(--surface-2);border-radius:12px;padding:1rem}
+.salt-fact .num{font-family:var(--font-display);font-weight:800;font-size:2.2rem;color:var(--brand);white-space:nowrap}
+
+/* quiz */
+.quiz{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1.25rem;display:flex;flex-direction:column;gap:1rem}
+.q-top{display:flex;justify-content:space-between;align-items:center;gap:1rem;font-size:.9rem;color:var(--muted)}
+.dots{display:flex;gap:.3rem}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line);display:block}
+.dots i.done{background:var(--olive)}
+.opts{display:flex;flex-direction:column;gap:.5rem}
+.opts button{border:2px solid var(--line);background:var(--bg);border-radius:10px;padding:.7rem .9rem;text-align:left}
+.opts button:hover:not(:disabled){border-color:var(--olive)}
+.opts button.right{border-color:var(--ok);background:var(--ok-soft)}
+.opts button.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opts button:disabled{cursor:default}
+.fb{padding:.8rem 1rem;border-radius:10px;background:var(--surface-2)}
+.btn{align-self:flex-start;background:var(--brand);color:var(--bg);border:0;border-radius:10px;padding:.65rem 1.2rem;font-weight:600}
+
+/* challenge */
+.goals{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.6rem}
+.goal{border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:.8rem .9rem;text-align:left;display:flex;gap:.6rem;align-items:center}
+.goal .ic{font-size:1.5rem}
+.goal[aria-pressed="true"]{border-color:var(--brand);background:var(--brand-soft)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.4rem}
+.day{border:2px solid var(--line);background:var(--surface);border-radius:10px;padding:.5rem 0;display:flex;flex-direction:column;align-items:center;gap:.15rem;font-size:.85rem}
+.day .mark{font-size:1.2rem;height:1.4rem}
+.day[aria-pressed="true"]{border-color:var(--ok);background:var(--ok-soft)}
+.progress{font-weight:600}
+
+/* accordions */
+details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:0 1rem}
+details+details{margin-top:.6rem}
+summary{cursor:pointer;padding:.9rem 0;font-family:var(--font-display);font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:1rem}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:1.3rem;line-height:1;color:var(--olive)}
+details[open] summary::after{content:"−"}
+details .body{padding-bottom:1rem;display:flex;flex-direction:column;gap:.5rem}
+details ul{margin:0;padding-left:1.1rem}
+.sources{font-size:.88rem;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* activity extras */
+.calc{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1.2rem;display:flex;flex-direction:column;gap:1rem}
+.calc-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem}
+.calc label{display:flex;flex-direction:column;gap:.35rem;font-weight:500;font-size:.95rem}
+.calc label small{color:var(--muted);font-weight:400}
+.stepper{display:flex;align-items:center;gap:.5rem}
+.stepper button{width:2.4rem;height:2.4rem;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:1.2rem;font-weight:600}
+.stepper output{min-width:4.5rem;text-align:center;font-family:var(--font-display);font-weight:700;font-size:1.25rem;font-variant-numeric:tabular-nums}
+.bar{height:22px;border-radius:999px;background:var(--surface-2);overflow:hidden;position:relative}
+.bar i{display:block;height:100%;background:var(--olive);border-radius:999px;transition:width .3s}
+.bar.done i{background:var(--ok)}
+.total{font-family:var(--font-display);font-weight:800;font-size:2rem;color:var(--brand);font-variant-numeric:tabular-nums}
+.sort{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.75rem}
+.act{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.9rem;display:flex;flex-direction:column;gap:.5rem}
+.act .ic{font-size:1.6rem;line-height:1}
+.act .ch{display:flex;gap:.4rem}
+.act .ch button{flex:1;border:2px solid var(--line);background:var(--bg);border-radius:8px;padding:.35rem;font-size:.88rem;font-weight:600}
+.act .ch button.right{border-color:var(--ok);background:var(--ok-soft)}
+.act .ch button.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.act .ex{font-size:.88rem;color:var(--muted)}
+.talk{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.75rem}
+.talk div{border-radius:12px;padding:1rem;background:var(--surface-2)}
+.talk b{font-family:var(--font-display);display:block;font-size:1.05rem}
+.ex-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.75rem}
+.exc{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:1rem;display:flex;flex-direction:column;gap:.35rem}
+.exc b{font-family:var(--font-display)}
+.exc span{color:var(--muted);font-size:.93rem}
+.plan{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.4rem}
+.pday{border:2px solid var(--line);background:var(--surface);border-radius:10px;padding:.5rem .2rem;display:flex;flex-direction:column;align-items:center;gap:.2rem;font-size:.82rem}
+.pday b{font-family:var(--font-display);font-size:1rem;font-variant-numeric:tabular-nums}
+.pday.on{border-color:var(--ok);background:var(--ok-soft)}
+.pday.str{box-shadow:inset 0 -4px 0 var(--protein)}
+.safety{background:var(--bad-soft);border-left:4px solid var(--bad);padding:.9rem 1rem;border-radius:0 10px 10px 0}
+.safety ul{margin:.4rem 0 0;padding-left:1.1rem}
+
+/* sleep extras */
+.tm{font:inherit;font-size:1.3rem;font-family:var(--font-display);font-weight:700;padding:.5rem .7rem;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);max-width:11rem}
+.scale{display:flex;flex-direction:column;gap:.3rem}
+.ticks{display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.ticks .goal-t{color:var(--ok);font-weight:700}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.6rem}
+.chk{display:flex;gap:.75rem;align-items:flex-start;text-align:left;border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:.8rem .9rem}
+.chk .box{flex:none;width:1.5rem;height:1.5rem;border-radius:6px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:.9rem;color:var(--ok);background:var(--bg)}
+.chk strong{display:block;font-weight:600;line-height:1.35}
+.chk small{display:block;color:var(--muted);font-size:.88rem;margin-top:.3rem;line-height:1.4}
+.chk[aria-pressed="true"]{border-color:var(--ok);background:var(--ok-soft)}
+.chk[aria-pressed="true"] .box{border-color:var(--ok)}
+.help{margin:0;padding-left:1.2rem;display:flex;flex-direction:column;gap:.4rem}
+p.safety,p.note{margin:0}
+
+/* smoking extras */
+.tl{display:flex;flex-wrap:wrap;gap:.4rem}
+.tl-b{border:2px solid var(--line);background:var(--surface);border-radius:999px;padding:.4rem .85rem;font-weight:600;font-size:.92rem}
+.tl-b.past{border-color:var(--ok);background:var(--ok-soft)}
+.tl-b[aria-pressed="true"]{background:var(--ok);color:var(--bg);border-color:var(--ok)}
+.money{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem}
+.money>div{background:var(--surface-2);border-radius:12px;padding:.8rem;display:flex;flex-direction:column}
+.money small{color:var(--muted)}
+.money .total{font-size:clamp(1.3rem,5vw,2rem)}
+.breath{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1.5rem;display:flex;flex-direction:column;align-items:center;gap:.6rem;text-align:center}
+.orb{width:120px;height:120px;border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--water),var(--olive));opacity:.85;transform:scale(.6);transition:transform 4s ease-in-out}
+.orb.in{transform:scale(1);transition-duration:4s}
+.orb.hold{transform:scale(1);transition-duration:.2s}
+.orb.out{transform:scale(.6);transition-duration:6s}
+.b-txt{font-family:var(--font-display);font-weight:700;font-size:1.15rem;margin:0}
+.b-time{font-variant-numeric:tabular-nums;color:var(--muted);margin:0}
+.btn{align-self:center}
+#ez-smoking .quiz .btn{align-self:flex-start}
+/* bp extras */
+.inrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.8rem}
+.inrow label{display:flex;flex-direction:column;gap:.3rem;font-weight:500;font-size:.95rem}
+.inrow input{font:inherit;font-size:1.25rem;font-family:var(--font-display);font-weight:700;padding:.45rem .7rem;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);width:100%;box-sizing:border-box}
+.tgl{display:flex;gap:.6rem;align-items:center;font-size:.95rem}
+.tgl input{width:1.3rem;height:1.3rem;accent-color:var(--olive)}
+.res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+@media (max-width:520px){.res{grid-template-columns:1fr}}
+.res>div{background:var(--surface-2);border-radius:12px;padding:.8rem;display:flex;flex-direction:column}
+.res small{color:var(--muted)}
+.bands{display:flex;flex-direction:column;gap:.3rem;font-size:.9rem}
+.bands div{display:grid;grid-template-columns:1fr 3rem;gap:.5rem;align-items:center;padding:.4rem .6rem;border-radius:8px;border:2px solid transparent;font-variant-numeric:tabular-nums;background:var(--surface)}
+.bands div.on{border-color:var(--brand);background:var(--brand-soft);font-weight:600}
+.alert{background:var(--bad-soft);border-left:4px solid var(--bad);padding:.9rem 1rem;border-radius:0 10px 10px 0;margin:0}
+.eff{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.7rem}
+.eff button{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:1rem;text-align:left;display:flex;flex-direction:column;gap:.35rem;min-height:120px}
+.eff .ic{font-size:1.6rem;line-height:1}
+.eff b{font-family:var(--font-display)}
+.eff .mm{display:none;font-family:var(--font-display);font-weight:800;font-size:1.5rem;color:var(--ok)}
+.eff .d{display:none;font-size:.88rem;color:var(--muted)}
+.eff .hint{margin-top:auto;font-size:.8rem;color:var(--muted)}
+.eff button[aria-pressed="true"]{background:var(--ok-soft);border-color:var(--ok)}
+.eff button[aria-pressed="true"] .mm,.eff button[aria-pressed="true"] .d{display:block}
+.eff button[aria-pressed="true"] .hint{display:none}
+.log-form{display:flex;flex-wrap:wrap;gap:.6rem;align-items:flex-end}
+.log-form label{display:flex;flex-direction:column;gap:.25rem;font-size:.92rem;font-weight:500}
+.log-form input{font:inherit;font-size:1.05rem;padding:.45rem .6rem;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg)}
+.log-form .num{width:5.5rem}
+.loglist{display:flex;flex-wrap:wrap;gap:.4rem;font-size:.88rem}
+.loglist span{background:var(--surface-2);border-radius:8px;padding:.25rem .55rem;display:inline-flex;gap:.4rem;align-items:center;font-variant-numeric:tabular-nums}
+.loglist button{border:0;background:none;color:var(--muted);padding:0 .1rem;font-size:1rem;line-height:1}
+.risk{padding:.9rem 1rem;border-radius:12px;font-weight:500;margin:0}
+.risk.g{background:var(--ok-soft)}.risk.r{background:var(--bad-soft)}
+</style>
+<style>body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style></head><body><div class="ez" id="ez-bp">
+
+  <header class="hero">
+    <span class="eyebrow">Ευζωία · Αρτηριακή πίεση</span>
+    <h1>Πίεση υπό έλεγχο, ζωή χωρίς πίεση</h1>
+    <p class="lead">Η αρτηριακή πίεση είναι ένα από τα 8 βασικά στοιχεία υγείας της καρδιάς («Life's Essential 8»). Η υψηλή πίεση συνήθως <strong>δεν δίνει συμπτώματα</strong>, γι' αυτό τη λένε «σιωπηλό δολοφόνο». Με τα χρόνια επιβαρύνει την καρδιά, τον εγκέφαλο, τα νεφρά και τα μάτια. Τα καλά νέα: μετριέται εύκολα στο σπίτι και πέφτει με απλές αλλαγές.</p>
+    <nav class="jump" aria-label="Ενότητες σελίδας">
+      <a href="#check">🩺 Η πίεσή μου</a>
+      <a href="#how">📋 Σωστή μέτρηση</a>
+      <a href="#log">📈 Ημερολόγιο</a>
+      <a href="#lower">⬇️ Τι τη ρίχνει</a>
+      <a href="#myths">❓ Μύθοι</a>
+    </nav>
+  </header>
+
+  <section class="sec" id="check">
+    <span class="eyebrow">Βήμα 1</span>
+    <h2>Τι σημαίνει η πίεσή μου;</h2>
+    <p class="intro">Η πίεση γράφεται με δύο αριθμούς, π.χ. 128/82. Ο πρώτος είναι η <strong>συστολική</strong> («μεγάλη») και ο δεύτερος η <strong>διαστολική</strong> («μικρή»). Γράψτε μια μέτρησή σας.</p>
+    <div class="calc">
+      <div class="inrow">
+        <label for="sbp">Συστολική («μεγάλη»)<input id="sbp" type="number" inputmode="numeric" min="70" max="260" placeholder="π.χ. 128"></label>
+        <label for="dbp">Διαστολική («μικρή»)<input id="dbp" type="number" inputmode="numeric" min="40" max="160" placeholder="π.χ. 82"></label>
+      </div>
+      <label class="tgl"><input type="checkbox" id="med"> Παίρνω φάρμακο για την πίεση</label>
+      <p class="alert" id="urg" hidden><strong>Πολύ υψηλή τιμή.</strong> Καθίστε ήρεμα 5 λεπτά και μετρήστε ξανά. Αν μένει 180/110 ή πάνω, επικοινωνήστε σήμερα με τον γιατρό σας. Αν έχετε πόνο στο στήθος, δύσπνοια, δυνατό πονοκέφαλο, θόλωση όρασης, αδυναμία ή δυσκολία στην ομιλία, καλέστε αμέσως το <strong>166</strong>.</p>
+      <div class="res" aria-live="polite">
+        <div><span class="total" id="cat" style="font-size:1.25rem">–</span><small>κατηγορία κατά Life's Essential 8</small></div>
+        <div><span class="total" id="pts">–</span><small>βαθμοί LE8 για την πίεση (από 100)</small></div>
+      </div>
+      <div class="bands" id="bands"></div>
+      <p class="intro" style="font-size:.92rem" id="medn" hidden>Αν παίρνετε φάρμακο, το LE8 αφαιρεί 20 βαθμούς. Αυτό δεν σημαίνει ότι το φάρμακο κάνει κακό: σας προστατεύει, συνεχίστε το κανονικά.</p>
+    </div>
+    <p class="intro" style="font-size:.93rem">Μία μέτρηση δεν αρκεί για διάγνωση. Η πίεση αλλάζει μέσα στη μέρα, και στο ιατρείο συχνά είναι πιο ψηλή από το άγχος. Τη διάγνωση και τον στόχο σας τα ορίζει ο γιατρός σας.</p>
+  </section>
+
+  <section class="sec" id="how">
+    <span class="eyebrow">Βήμα 2</span>
+    <h2>Πώς μετράω σωστά στο σπίτι</h2>
+    <p class="intro">Μια λάθος μέτρηση μπορεί να δείξει 10 και παραπάνω μονάδες διαφορά. Τσεκάρετε κάθε βήμα την πρώτη φορά που μετράτε.</p>
+    <div class="checks" id="steps"></div>
+    <p class="progress" id="steps-msg" aria-live="polite"></p>
+  </section>
+
+  <section class="sec" id="log">
+    <span class="eyebrow">Βήμα 3</span>
+    <h2>Το ημερολόγιο πίεσής μου</h2>
+    <p class="intro">Πριν από τη συνάντηση με τον γιατρό, μετρήστε για 7 μέρες: 2 φορές το πρωί και 2 το βράδυ. Γράψτε εδώ κάθε μέτρηση. Μένουν μόνο σε αυτή τη συσκευή.</p>
+    <div class="calc">
+      <form class="log-form" id="lf">
+        <label>Ημερομηνία<input type="date" id="ld" required></label>
+        <label>Ώρα<select id="lt" style="font:inherit;font-size:1.05rem;padding:.45rem .6rem;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg)"><option value="Π">Πρωί</option><option value="Β">Βράδυ</option></select></label>
+        <label>Μεγάλη<input type="number" id="ls" class="num" min="70" max="260" inputmode="numeric" required></label>
+        <label>Μικρή<input type="number" id="ldi" class="num" min="40" max="160" inputmode="numeric" required></label>
+        <button type="submit" class="btn" style="align-self:flex-end">Προσθήκη</button>
+      </form>
+      <p class="risk" id="avg" aria-live="polite" hidden></p>
+      <div class="loglist" id="loglist"></div>
+      <button type="button" class="btn" id="clr" style="background:var(--muted);align-self:flex-start" hidden>Διαγραφή όλων</button>
+    </div>
+  </section>
+
+  <section class="sec" id="lower">
+    <span class="eyebrow">Βήμα 4</span>
+    <h2>Τι ρίχνει την πίεση</h2>
+    <p class="intro">Πατήστε κάθε κάρτα για να δείτε περίπου πόσο μπορεί να ρίξει τη «μεγάλη» πίεση σε άτομα με υπέρταση.</p>
+    <div class="eff" id="eff"></div>
+    <p class="intro" style="font-size:.9rem">Τιμές κατά προσέγγιση, από τις οδηγίες ACC/AHA 2017. Κάθε άνθρωπος ανταποκρίνεται διαφορετικά. Οι αλλαγές στον τρόπο ζωής βοηθούν και όσους παίρνουν φάρμακα, αλλά δεν τα αντικαθιστούν χωρίς τη γνώμη του γιατρού.</p>
+  </section>
+
+  <section class="sec" id="myths">
+    <span class="eyebrow">Βήμα 5</span>
+    <h2>Μύθος ή αλήθεια;</h2>
+    <div class="quiz" id="quiz-box" aria-live="polite"></div>
+  </section>
+
+  <section class="sec">
+    <h2>Χρήσιμο να ξέρετε</h2>
+    <details>
+      <summary>Ποιο πιεσόμετρο να αγοράσω;</summary>
+      <div class="body"><p>Προτιμήστε <strong>αυτόματο πιεσόμετρο μπράτσου</strong>, όχι καρπού, που να είναι κλινικά επικυρωμένο. Η περιχειρίδα πρέπει να ταιριάζει στο μέγεθος του μπράτσου σας: αν το μπράτσο είναι φαρδύ, χρειάζεται μεγάλη περιχειρίδα. Φέρτε το στη συνάντηση για να το ελέγξουμε μαζί.</p></div>
+    </details>
+    <details>
+      <summary>Παίρνω φάρμακα για την πίεση</summary>
+      <div class="body"><ul>
+        <li>Παίρνετε τα φάρμακα κάθε μέρα την ίδια ώρα, ακόμη κι όταν η πίεση είναι καλή.</li>
+        <li>Μην τα σταματάτε ούτε να αλλάζετε τη δόση μόνοι σας.</li>
+        <li>Αν νιώθετε ζάλη όταν σηκώνεστε ή άλλη ενόχληση, πείτε το στον γιατρό σας.</li>
+        <li>Ρωτήστε τον γιατρό ή τον φαρμακοποιό πριν πάρετε αντιφλεγμονώδη ή σκευάσματα για το κρύωμα: κάποια ανεβάζουν την πίεση.</li>
+      </ul></div>
+    </details>
+    <details>
+      <summary>Πότε χρειάζομαι επείγουσα βοήθεια;</summary>
+      <div class="body"><p>Καλέστε το <strong>166</strong> αν η πίεση είναι πολύ υψηλή και έχετε πόνο στο στήθος, δύσπνοια, πολύ δυνατό πονοκέφαλο, θόλωση όρασης, αδυναμία ή μούδιασμα στο ένα μέρος του σώματος, ή δυσκολία στην ομιλία.</p></div>
+    </details>
+    <details>
+      <summary>Πηγές</summary>
+      <div class="body sources"><ul>
+        <li>Lloyd-Jones DM, et al. Life's Essential 8. Circulation. 2022;146(5):e18–e43.</li>
+        <li>McEvoy JW, et al. 2024 ESC Guidelines for the management of elevated blood pressure and hypertension. Eur Heart J. 2024;45(38):3912–4018.</li>
+        <li>Whelton PK, et al. 2017 ACC/AHA Guideline for the Prevention, Detection, Evaluation, and Management of High Blood Pressure in Adults. Hypertension. 2018;71(6):e13–e115.</li>
+      </ul></div>
+    </details>
+  </section>
+</div>
+<script>
+(()=>{
+const $=s=>document.querySelector('#ez-bp '+s), $$=s=>[...document.querySelectorAll('#ez-bp '+s)];
+const store={get(k,f){try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}catch(e){return f}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* LE8 BP bands: category = the higher of systolic/diastolic */
+const B=[['Ιδανική: κάτω από 120/80',100],['Ελαφρώς αυξημένη: 120–129 / κάτω από 80',75],['Αυξημένη: 130–139 ή 80–89',50],['Υψηλή: 140–159 ή 90–99',25],['Πολύ υψηλή: 160 ή 100 και πάνω',0]];
+function band(s,d){const bs=s<120?0:s<130?1:s<140?2:s<160?3:4, bd=d<80?0:d<90?2:d<100?3:4;return Math.max(bs,bd)}
+function calc(){
+  const s=parseFloat($('#sbp').value),d=parseFloat($('#dbp').value),med=$('#med').checked;
+  let on=-1; if(s>0&&d>0&&s>d)on=band(s,d);
+  $('#cat').textContent=on<0?'–':B[on][0].split(':')[0];
+  $('#pts').textContent=on<0?'–':Math.max(0,B[on][1]-(med?20:0));
+  $('#bands').innerHTML=B.map((b,i)=>`<div class="${i===on?'on':''}"><span>${b[0]}</span><span>${b[1]}</span></div>`).join('');
+  $('#urg').hidden=!(s>=180||d>=110); $('#medn').hidden=!med;
+}
+['#sbp','#dbp','#med'].forEach(x=>$(x).addEventListener('input',calc)); calc();
+
+/* measuring steps */
+const ST=[
+ ['30 λεπτά πριν: όχι καφές, τσιγάρο ή άσκηση','Όλα αυτά ανεβάζουν προσωρινά την πίεση.'],
+ ['Άδεια κύστη','Η γεμάτη κύστη ανεβάζει την πίεση.'],
+ ['Κάθομαι ήρεμα 5 λεπτά','Σε καρέκλα, χωρίς κινητό και τηλεόραση.'],
+ ['Πλάτη στηριγμένη, πόδια στο πάτωμα','Όχι σταυρωμένα πόδια.'],
+ ['Χέρι ακουμπισμένο στο τραπέζι','Η περιχειρίδα στο ύψος της καρδιάς.'],
+ ['Περιχειρίδα σε γυμνό μπράτσο','2–3 cm πάνω από τον αγκώνα, όχι πάνω από ρούχα.'],
+ ['Δεν μιλάω την ώρα της μέτρησης','Η ομιλία ανεβάζει την πίεση.'],
+ ['2 μετρήσεις, με 1 λεπτό διαφορά','Γράφω και τις δύο.']
+];
+let ss=store.get('euzoia-bp-steps',[]);
+function rs(){
+  $('#steps').innerHTML=ST.map((x,i)=>`<button type="button" class="chk" data-i="${i}" aria-pressed="${ss.includes(i)}"><span class="box">${ss.includes(i)?'✓':''}</span><span><strong>${x[0]}</strong><small>${x[1]}</small></span></button>`).join('');
+  $('#steps-msg').textContent=ss.length===ST.length?'Τέλεια! Είστε έτοιμοι για σωστή μέτρηση.':ss.length?`${ss.length} από ${ST.length} βήματα.`:'';
+  $$('#steps .chk').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.i;ss=ss.includes(i)?ss.filter(x=>x!==i):[...ss,i];store.set('euzoia-bp-steps',ss);rs()}));
+}
+rs();
+
+/* home log */
+let L=store.get('euzoia-bp-log',[]);
+const t=new Date(); $('#ld').value=new Date(t.getTime()-t.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+function rl(){
+  store.set('euzoia-bp-log',L);
+  $('#loglist').innerHTML=L.map((e,i)=>`<span>${e.d.split('-').reverse().slice(0,2).join('/')} ${e.t==='Π'?'πρωί':'βράδυ'} · ${e.s}/${e.di}<button type="button" data-i="${i}" aria-label="Διαγραφή">×</button></span>`).join('');
+  $$('#loglist button').forEach(b=>b.addEventListener('click',()=>{L.splice(+b.dataset.i,1);rl()}));
+  const a=$('#avg'); $('#clr').hidden=!L.length;
+  if(!L.length){a.hidden=true;return}
+  const ms=Math.round(L.reduce((x,e)=>x+e.s,0)/L.length), md=Math.round(L.reduce((x,e)=>x+e.di,0)/L.length);
+  a.hidden=false;
+  const hi=ms>=135||md>=85;
+  a.className='risk '+(hi?'r':'g');
+  a.textContent=`Μέσος όρος ${L.length} μετρήσεων: ${ms}/${md}. `+(hi?'Είναι 135/85 ή πάνω, το όριο για τις μετρήσεις στο σπίτι. Δείξτε το ημερολόγιο στον γιατρό σας.':'Είναι κάτω από 135/85, το όριο για τις μετρήσεις στο σπίτι.')+(L.length<12?' Για ασφαλές συμπέρασμα χρειάζονται μετρήσεις τουλάχιστον 3 ημερών.':'');
+}
+$('#lf').addEventListener('submit',ev=>{ev.preventDefault();const s=+$('#ls').value,di=+$('#ldi').value;if(!(s>di&&s>=70&&di>=40))return;L.push({d:$('#ld').value,t:$('#lt').value,s,di});$('#ls').value='';$('#ldi').value='';rl()});
+$('#clr').addEventListener('click',()=>{L=[];rl()});
+rl();
+
+/* lifestyle effects (ACC/AHA 2017, approx. SBP reduction in hypertension) */
+const E=[
+ ['🥗','Υγιεινή διατροφή (τύπου DASH ή Μεσογειακή)','περίπου −11','Πολλά λαχανικά, φρούτα, όσπρια, ολικής άλεσης και γαλακτοκομικά χαμηλά σε λιπαρά.'],
+ ['🧂','Λιγότερο αλάτι','περίπου −5 έως −6','Στόχος κάτω από 5 g αλάτι την ημέρα. Προσοχή στο ψωμί, τα τυριά, τα αλλαντικά.'],
+ ['⚖️','Απώλεια βάρους','περίπου −1 για κάθε κιλό','Κάθε κιλό που χάνετε μετράει.'],
+ ['🚶','Αερόβια άσκηση','περίπου −5 έως −8','150 λεπτά την εβδομάδα, π.χ. γρήγορο περπάτημα.'],
+ ['🍌','Τροφές πλούσιες σε κάλιο','περίπου −4 έως −5','Λαχανικά, φρούτα, όσπρια. Αν έχετε νεφρική νόσο, ρωτήστε πρώτα τον γιατρό.'],
+ ['🍷','Λιγότερο αλκοόλ','περίπου −4','Όσο λιγότερο, τόσο καλύτερα για την πίεση.']
+];
+$('#eff').innerHTML=E.map(e=>`<button type="button" aria-pressed="false"><span class="ic" aria-hidden="true">${e[0]}</span><b>${e[1]}</b><span class="mm">${e[2]} mmHg</span><span class="d">${e[3]}</span><span class="hint">Πατήστε για να δείτε</span></button>`).join('');
+$$('#eff button').forEach(b=>b.addEventListener('click',()=>b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')));
+
+/* quiz */
+const Q=[
+ ['Αν νιώθω καλά, η πίεσή μου είναι σίγουρα καλή.',false,'Μύθος. Η υψηλή πίεση συνήθως δεν δίνει κανένα σύμπτωμα. Μόνο η μέτρηση τη δείχνει.'],
+ ['Μία υψηλή μέτρηση στο ιατρείο αρκεί για να πω ότι έχω υπέρταση.',false,'Μύθος. Η διάγνωση χρειάζεται επαναλαμβανόμενες μετρήσεις, συχνά και στο σπίτι, γιατί στο ιατρείο η πίεση ανεβαίνει από το άγχος.'],
+ ['Το θαλασσινό ή το ροζ αλάτι είναι πιο υγιεινό από το κοινό.',false,'Μύθος. Έχουν περίπου το ίδιο νάτριο. Αυτό που μετράει είναι η ποσότητα.'],
+ ['Όταν η πίεση πέσει, μπορώ να κόψω το χάπι.',false,'Μύθος. Συνήθως έπεσε επειδή παίρνετε το χάπι. Μην το σταματάτε χωρίς τον γιατρό σας.'],
+ ['Η τακτική κίνηση μπορεί να ρίξει την πίεση.',true,'Αλήθεια. Το γρήγορο περπάτημα 150 λεπτά την εβδομάδα μπορεί να ρίξει τη «μεγάλη» πίεση αρκετές μονάδες.']
+];
+let qi=0,sc=0;
+function rq(){
+  const box=$('#quiz-box');
+  if(qi>=Q.length){box.innerHTML=`<p><strong>Σωστές απαντήσεις: ${sc} από ${Q.length}.</strong> ${sc>=4?'Μπράβο!':'Δείτε ξανά τις εξηγήσεις, αξίζει!'}</p><button type="button" class="btn" id="qr">Ξανά από την αρχή</button>`;$('#qr').onclick=()=>{qi=0;sc=0;rq()};return}
+  const q=Q[qi];
+  box.innerHTML=`<div class="q-top"><span>Ερώτηση ${qi+1} από ${Q.length}</span><span class="dots">${Q.map((_,i)=>`<i class="${i<qi?'done':''}"></i>`).join('')}</span></div><h3>${q[0]}</h3><div class="opts"><button type="button" data-a="1">Αλήθεια</button><button type="button" data-a="0">Μύθος</button></div><div id="qf"></div>`;
+  $$('#quiz-box .opts button').forEach(b=>b.addEventListener('click',()=>{
+    const ok=(b.dataset.a==='1')===q[1]; if(ok)sc++;
+    $$('#quiz-box .opts button').forEach(x=>{x.disabled=true;if((x.dataset.a==='1')===q[1])x.classList.add('right')});
+    if(!ok)b.classList.add('wrong');
+    $('#qf').innerHTML=`<p class="fb">${q[2]}</p><button type="button" class="btn" id="qn" style="margin-top:.8rem">${qi<Q.length-1?'Επόμενη':'Αποτέλεσμα'}</button>`;
+    $('#qn').onclick=()=>{qi++;rq()};
+  }));
+}
+rq();
+})();
+</script>
+</body></html>
