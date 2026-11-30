@@ -1,0 +1,403 @@
+<!DOCTYPE html><html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Ευζωία: διαδραστικός οδηγός διαχείρισης άγχους"><meta name="theme-color" content="#5c1612"><title>Ευζωία Διαχείριση Άγχους</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@500;700;800&family=Fira+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one calm reading column; each section is one interactive "station" the patient taps through */
+:root{
+  --bg:#f7f6f1; --surface:#ffffff; --surface-2:#eef0e4;
+  --fg:#22231d; --muted:#5d6152; --line:#d9dbcc;
+  --brand:#5c1612; --brand-soft:#f3e3e1;
+  --olive:#5f6f2a; --olive-soft:#e4e9cf;
+  --veg:#6f9a3a; --protein:#b5622e; --grain:#d6a63c; --water:#3d7fa6;
+  --ok:#2f7a3d; --ok-soft:#dcefdc; --bad:#a3302a; --bad-soft:#f6dedc;
+  --font-display:"Commissioner","Fira Sans",system-ui,sans-serif;
+  --font-body:"Fira Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#171812; --surface:#212219; --surface-2:#2a2c20;
+  --fg:#ecebe3; --muted:#b0b3a2; --line:#3a3c2f;
+  --brand:#e59a92; --brand-soft:#3a2120;
+  --olive:#b8c97a; --olive-soft:#2f3520;
+  --veg:#8dbb55; --protein:#d98852; --grain:#e3bb5c; --water:#6fb0d6;
+  --ok:#7cc488; --ok-soft:#1f3322; --bad:#ec8a83; --bad-soft:#3b2221;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#171812; --surface:#212219; --surface-2:#2a2c20;
+  --fg:#ecebe3; --muted:#b0b3a2; --line:#3a3c2f;
+  --brand:#e59a92; --brand-soft:#3a2120;
+  --olive:#b8c97a; --olive-soft:#2f3520;
+  --veg:#8dbb55; --protein:#d98852; --grain:#e3bb5c; --water:#6fb0d6;
+  --ok:#7cc488; --ok-soft:#1f3322; --bad:#ec8a83; --bad-soft:#3b2221;
+  color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:17px;line-height:1.6}
+.ez{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:2rem 4rem;display:flex;flex-direction:column;gap:3rem}
+.ez h1,.ez h2,.ez h3{font-family:var(--font-display);line-height:1.2;text-wrap:balance;margin:0}
+.ez h1{font-size:clamp(2rem,6vw,2.8rem);font-weight:800;color:var(--brand)}
+.ez h2{font-size:1.55rem;font-weight:700}
+.ez h3{font-size:1.1rem;font-weight:700}
+.ez p{margin:0}
+.eyebrow{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--olive);font-weight:600}
+.sec{display:flex;flex-direction:column;gap:1rem}
+.sec>.intro{color:var(--muted);max-width:62ch}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--water);outline-offset:2px;border-radius:6px}
+
+/* hero */
+.hero{display:flex;flex-direction:column;gap:1rem}
+.hero .lead{font-size:1.12rem;max-width:60ch}
+.jump{display:flex;flex-wrap:wrap;gap:.5rem}
+.jump a{display:inline-flex;align-items:center;gap:.4rem;padding:.5rem .9rem;border-radius:999px;background:var(--olive-soft);color:var(--fg);text-decoration:none;font-weight:500;font-size:.95rem}
+.jump a:hover{background:var(--surface-2)}
+.note{background:var(--brand-soft);border-left:4px solid var(--brand);padding:.9rem 1rem;border-radius:0 10px 10px 0;font-size:.98rem}
+
+/* plate */
+.plate-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.5rem;align-items:center}
+@media (max-width:620px){.plate-wrap{grid-template-columns:1fr}}
+.plate-svg{width:100%;max-width:340px;justify-self:center}
+.plate-svg .seg{cursor:pointer;transition:transform .2s ease,opacity .2s}
+.plate-svg .seg:hover,.plate-svg .seg.on{transform:scale(1.04)}
+.plate-svg .seg:not(.on){opacity:.82}
+.plate-svg text{font-family:var(--font-display);font-weight:700;pointer-events:none}
+.plate-panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1.2rem;display:flex;flex-direction:column;gap:.6rem;min-width:0}
+.plate-panel .big{font-size:2rem;line-height:1}
+.plate-panel ul{margin:0;padding-left:1.1rem}
+.plate-btns{display:flex;flex-wrap:wrap;gap:.4rem}
+.plate-btns button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:.35rem .8rem;font-size:.9rem}
+.plate-btns button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+
+/* frequency tabs */
+.tabs{display:flex;gap:.4rem;flex-wrap:wrap}
+.tabs button{border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:.55rem 1rem;font-weight:600}
+.tabs button[aria-selected="true"]{border-color:var(--olive);background:var(--olive-soft)}
+.foods{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.75rem}
+.food{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.9rem;display:flex;gap:.75rem;align-items:flex-start}
+.food .ic{font-size:1.9rem;line-height:1}
+.food b{display:block;font-family:var(--font-display)}
+.food span{color:var(--muted);font-size:.93rem;line-height:1.45}
+.freq-tag{display:inline-block;margin-top:.3rem;font-size:.8rem;font-weight:600;padding:.1rem .5rem;border-radius:6px;background:var(--surface-2);color:var(--fg)}
+
+/* swaps */
+.swaps{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:.75rem}
+.swap{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:1rem;text-align:left;display:flex;flex-direction:column;gap:.4rem;min-height:132px}
+.swap .lbl{font-size:.75rem;letter-spacing:.07em;text-transform:uppercase;font-weight:600;color:var(--bad)}
+.swap .ic{font-size:1.7rem;line-height:1}
+.swap .hint{margin-top:auto;font-size:.82rem;color:var(--muted)}
+.swap[aria-pressed="true"]{background:var(--ok-soft);border-color:var(--ok)}
+.swap[aria-pressed="true"] .lbl{color:var(--ok)}
+.salt-fact{display:flex;gap:1rem;align-items:center;background:var(--surface-2);border-radius:12px;padding:1rem}
+.salt-fact .num{font-family:var(--font-display);font-weight:800;font-size:2.2rem;color:var(--brand);white-space:nowrap}
+
+/* quiz */
+.quiz{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1.25rem;display:flex;flex-direction:column;gap:1rem}
+.q-top{display:flex;justify-content:space-between;align-items:center;gap:1rem;font-size:.9rem;color:var(--muted)}
+.dots{display:flex;gap:.3rem}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line);display:block}
+.dots i.done{background:var(--olive)}
+.opts{display:flex;flex-direction:column;gap:.5rem}
+.opts button{border:2px solid var(--line);background:var(--bg);border-radius:10px;padding:.7rem .9rem;text-align:left}
+.opts button:hover:not(:disabled){border-color:var(--olive)}
+.opts button.right{border-color:var(--ok);background:var(--ok-soft)}
+.opts button.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opts button:disabled{cursor:default}
+.fb{padding:.8rem 1rem;border-radius:10px;background:var(--surface-2)}
+.btn{align-self:flex-start;background:var(--brand);color:var(--bg);border:0;border-radius:10px;padding:.65rem 1.2rem;font-weight:600}
+
+/* challenge */
+.goals{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.6rem}
+.goal{border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:.8rem .9rem;text-align:left;display:flex;gap:.6rem;align-items:center}
+.goal .ic{font-size:1.5rem}
+.goal[aria-pressed="true"]{border-color:var(--brand);background:var(--brand-soft)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.4rem}
+.day{border:2px solid var(--line);background:var(--surface);border-radius:10px;padding:.5rem 0;display:flex;flex-direction:column;align-items:center;gap:.15rem;font-size:.85rem}
+.day .mark{font-size:1.2rem;height:1.4rem}
+.day[aria-pressed="true"]{border-color:var(--ok);background:var(--ok-soft)}
+.progress{font-weight:600}
+
+/* accordions */
+details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:0 1rem}
+details+details{margin-top:.6rem}
+summary{cursor:pointer;padding:.9rem 0;font-family:var(--font-display);font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:1rem}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:1.3rem;line-height:1;color:var(--olive)}
+details[open] summary::after{content:"−"}
+details .body{padding-bottom:1rem;display:flex;flex-direction:column;gap:.5rem}
+details ul{margin:0;padding-left:1.1rem}
+.sources{font-size:.88rem;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* activity extras */
+.calc{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1.2rem;display:flex;flex-direction:column;gap:1rem}
+.calc-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem}
+.calc label{display:flex;flex-direction:column;gap:.35rem;font-weight:500;font-size:.95rem}
+.calc label small{color:var(--muted);font-weight:400}
+.stepper{display:flex;align-items:center;gap:.5rem}
+.stepper button{width:2.4rem;height:2.4rem;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:1.2rem;font-weight:600}
+.stepper output{min-width:4.5rem;text-align:center;font-family:var(--font-display);font-weight:700;font-size:1.25rem;font-variant-numeric:tabular-nums}
+.bar{height:22px;border-radius:999px;background:var(--surface-2);overflow:hidden;position:relative}
+.bar i{display:block;height:100%;background:var(--olive);border-radius:999px;transition:width .3s}
+.bar.done i{background:var(--ok)}
+.total{font-family:var(--font-display);font-weight:800;font-size:2rem;color:var(--brand);font-variant-numeric:tabular-nums}
+.sort{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.75rem}
+.act{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.9rem;display:flex;flex-direction:column;gap:.5rem}
+.act .ic{font-size:1.6rem;line-height:1}
+.act .ch{display:flex;gap:.4rem}
+.act .ch button{flex:1;border:2px solid var(--line);background:var(--bg);border-radius:8px;padding:.35rem;font-size:.88rem;font-weight:600}
+.act .ch button.right{border-color:var(--ok);background:var(--ok-soft)}
+.act .ch button.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.act .ex{font-size:.88rem;color:var(--muted)}
+.talk{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.75rem}
+.talk div{border-radius:12px;padding:1rem;background:var(--surface-2)}
+.talk b{font-family:var(--font-display);display:block;font-size:1.05rem}
+.ex-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.75rem}
+.exc{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:1rem;display:flex;flex-direction:column;gap:.35rem}
+.exc b{font-family:var(--font-display)}
+.exc span{color:var(--muted);font-size:.93rem}
+.plan{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.4rem}
+.pday{border:2px solid var(--line);background:var(--surface);border-radius:10px;padding:.5rem .2rem;display:flex;flex-direction:column;align-items:center;gap:.2rem;font-size:.82rem}
+.pday b{font-family:var(--font-display);font-size:1rem;font-variant-numeric:tabular-nums}
+.pday.on{border-color:var(--ok);background:var(--ok-soft)}
+.pday.str{box-shadow:inset 0 -4px 0 var(--protein)}
+.safety{background:var(--bad-soft);border-left:4px solid var(--bad);padding:.9rem 1rem;border-radius:0 10px 10px 0}
+.safety ul{margin:.4rem 0 0;padding-left:1.1rem}
+
+/* sleep extras */
+.tm{font:inherit;font-size:1.3rem;font-family:var(--font-display);font-weight:700;padding:.5rem .7rem;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);max-width:11rem}
+.scale{display:flex;flex-direction:column;gap:.3rem}
+.ticks{display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.ticks .goal-t{color:var(--ok);font-weight:700}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.6rem}
+.chk{display:flex;gap:.75rem;align-items:flex-start;text-align:left;border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:.8rem .9rem}
+.chk .box{flex:none;width:1.5rem;height:1.5rem;border-radius:6px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:.9rem;color:var(--ok);background:var(--bg)}
+.chk strong{display:block;font-weight:600;line-height:1.35}
+.chk small{display:block;color:var(--muted);font-size:.88rem;margin-top:.3rem;line-height:1.4}
+.chk[aria-pressed="true"]{border-color:var(--ok);background:var(--ok-soft)}
+.chk[aria-pressed="true"] .box{border-color:var(--ok)}
+.help{margin:0;padding-left:1.2rem;display:flex;flex-direction:column;gap:.4rem}
+p.safety,p.note{margin:0}
+
+/* smoking extras */
+.tl{display:flex;flex-wrap:wrap;gap:.4rem}
+.tl-b{border:2px solid var(--line);background:var(--surface);border-radius:999px;padding:.4rem .85rem;font-weight:600;font-size:.92rem}
+.tl-b.past{border-color:var(--ok);background:var(--ok-soft)}
+.tl-b[aria-pressed="true"]{background:var(--ok);color:var(--bg);border-color:var(--ok)}
+.money{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem}
+.money>div{background:var(--surface-2);border-radius:12px;padding:.8rem;display:flex;flex-direction:column}
+.money small{color:var(--muted)}
+.money .total{font-size:clamp(1.3rem,5vw,2rem)}
+.breath{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1.5rem;display:flex;flex-direction:column;align-items:center;gap:.6rem;text-align:center}
+.orb{width:120px;height:120px;border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--water),var(--olive));opacity:.85;transform:scale(.6);transition:transform 4s ease-in-out}
+.orb.in{transform:scale(1);transition-duration:4s}
+.orb.hold{transform:scale(1);transition-duration:.2s}
+.orb.out{transform:scale(.6);transition-duration:6s}
+.b-txt{font-family:var(--font-display);font-weight:700;font-size:1.15rem;margin:0}
+.b-time{font-variant-numeric:tabular-nums;color:var(--muted);margin:0}
+.btn{align-self:center}
+#ez-smoking .quiz .btn{align-self:flex-start}
+/* stress extras */
+.seg2{display:flex;gap:.4rem;flex-wrap:wrap;justify-content:center}
+.seg2 button{border:2px solid var(--line);background:var(--surface);border-radius:10px;padding:.4rem .9rem;font-weight:600}
+.seg2 button[aria-pressed="true"]{border-color:var(--olive);background:var(--olive-soft)}
+.cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.9rem}
+.cols3 h3{margin-bottom:.4rem}
+.ground{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1.3rem;display:flex;flex-direction:column;gap:.8rem;align-items:flex-start}
+.ground .n{font-family:var(--font-display);font-weight:800;font-size:3rem;line-height:1;color:var(--olive)}
+.ground p{font-size:1.1rem}
+.gdots{display:flex;gap:.35rem}
+.gdots i{width:12px;height:12px;border-radius:50%;background:var(--line);display:block}
+.gdots i.done{background:var(--olive)}
+.help-box{background:var(--bad-soft);border-left:4px solid var(--bad);padding:.9rem 1rem;border-radius:0 10px 10px 0}
+.help-box p+p{margin-top:.4rem}
+</style>
+<style>body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style></head><body><div class="ez" id="ez-stress">
+
+  <header class="hero">
+    <span class="eyebrow">Ευζωία · Άγχος και ψυχική ευεξία</span>
+    <h1>Χαλαρό μυαλό, γερή καρδιά</h1>
+    <p class="lead">Το άγχος είναι φυσιολογικό κομμάτι της ζωής. Όταν όμως κρατάει πολύ, ανεβάζει την πίεση και τους παλμούς, χαλάει τον ύπνο, μας σπρώχνει σε τσιγάρο, αλκοόλ και «παρηγορητικό» φαγητό. Η ψυχική ευεξία είναι στενά δεμένη με την υγεία της καρδιάς. Δεν μπορούμε να εξαφανίσουμε το άγχος, μπορούμε όμως να μάθουμε να το διαχειριζόμαστε.</p>
+    <nav class="jump" aria-label="Ενότητες σελίδας">
+      <a href="#signs">🔎 Τα σημάδια μου</a>
+      <a href="#breathe">🌬️ Αναπνοή</a>
+      <a href="#ground">🖐️ 5-4-3-2-1</a>
+      <a href="#toolbox">🧰 Εργαλειοθήκη</a>
+      <a href="#myths">❓ Μύθοι</a>
+    </nav>
+  </header>
+
+  <section class="sec" id="signs">
+    <span class="eyebrow">Βήμα 1</span>
+    <h2>Πώς μου «μιλάει» το άγχος;</h2>
+    <p class="intro">Το άγχος φαίνεται στο σώμα, στις σκέψεις και στη συμπεριφορά. Τσεκάρετε ό,τι σας συμβαίνει συχνά τις τελευταίες εβδομάδες. Δεν είναι τεστ, είναι για να γνωρίσετε τον εαυτό σας.</p>
+    <div class="checks" id="sg"></div>
+    <p class="note" id="sg-msg" aria-live="polite" hidden></p>
+  </section>
+
+  <section class="sec" id="breathe">
+    <span class="eyebrow">Βήμα 2</span>
+    <h2>Αργή αναπνοή: το φρένο του σώματος</h2>
+    <p class="intro">Όταν η εκπνοή είναι πιο αργή από την εισπνοή, το σώμα περνάει σε κατάσταση ηρεμίας. Εισπνοή από τη μύτη για 4, εκπνοή από το στόμα για 6. Διαλέξτε διάρκεια και πατήστε «Ξεκινάμε».</p>
+    <div class="breath">
+      <div class="seg2" role="group" aria-label="Διάρκεια">
+        <button type="button" data-m="1" aria-pressed="false">1 λεπτό</button>
+        <button type="button" data-m="3" aria-pressed="true">3 λεπτά</button>
+        <button type="button" data-m="5" aria-pressed="false">5 λεπτά</button>
+      </div>
+      <div class="orb" id="orb" aria-hidden="true"></div>
+      <p class="b-txt" id="b-txt" aria-live="polite">Έτοιμοι;</p>
+      <p class="b-time" id="b-time">3:00</p>
+      <button type="button" class="btn" id="b-go">Ξεκινάμε</button>
+    </div>
+  </section>
+
+  <section class="sec" id="ground">
+    <span class="eyebrow">Βήμα 3</span>
+    <h2>Όταν με «πλακώνει»: η άσκηση 5-4-3-2-1</h2>
+    <p class="intro">Φέρνει το μυαλό από τις σκέψεις στο εδώ και τώρα, μέσα από τις αισθήσεις. Πάρτε τον χρόνο σας σε κάθε βήμα.</p>
+    <div class="ground" aria-live="polite">
+      <div class="gdots" id="gdots"></div>
+      <span class="n" id="g-n">5</span>
+      <p id="g-t"></p>
+      <button type="button" class="btn" id="g-go" style="align-self:flex-start">Επόμενο</button>
+    </div>
+  </section>
+
+  <section class="sec" id="toolbox">
+    <span class="eyebrow">Βήμα 4</span>
+    <h2>Η εργαλειοθήκη μου</h2>
+    <p class="intro">Διαλέξτε 1–2 πράγματα να κάνετε κάθε μέρα αυτή την εβδομάδα. Μένουν αποθηκευμένα μόνο σε αυτή τη συσκευή.</p>
+    <div class="checks" id="tb"></div>
+    <p class="progress" id="tb-msg" aria-live="polite"></p>
+    <h3>Παγίδες που φαίνονται να βοηθούν, αλλά το κάνουν χειρότερο</h3>
+    <div class="ex-list">
+      <div class="exc"><b>Τσιγάρο</b><span>Δίνει στιγμιαία ανακούφιση, αλλά η νικοτίνη ανεβάζει παλμούς και πίεση.</span></div>
+      <div class="exc"><b>Αλκοόλ</b><span>Χαλαρώνει για λίγο, αλλά χαλάει τον ύπνο και τη διάθεση την επόμενη μέρα.</span></div>
+      <div class="exc"><b>Γλυκά και τσιμπολόγημα</b><span>Παρηγορούν για λίγα λεπτά και αφήνουν ενοχές.</span></div>
+      <div class="exc"><b>Ατελείωτο scrolling</b><span>Κουράζει το μυαλό και κλέβει ώρα από τον ύπνο.</span></div>
+    </div>
+  </section>
+
+  <section class="sec" id="myths">
+    <span class="eyebrow">Βήμα 5</span>
+    <h2>Μύθος ή αλήθεια;</h2>
+    <div class="quiz" id="quiz-box" aria-live="polite"></div>
+  </section>
+
+  <section class="sec">
+    <h2>Πότε ζητάω βοήθεια</h2>
+    <p class="intro">Ζητήστε βοήθεια από τον γιατρό σας ή την ομάδα μας αν, για περισσότερο από δύο εβδομάδες:</p>
+    <ul class="help">
+      <li>το άγχος ή η στενοχώρια σας εμποδίζουν στη δουλειά, στο σπίτι ή στις σχέσεις,</li>
+      <li>έχετε χάσει το ενδιαφέρον για πράγματα που σας άρεσαν,</li>
+      <li>κοιμάστε πολύ άσχημα ή νιώθετε συνεχώς εξαντλημένοι,</li>
+      <li>έχετε κρίσεις πανικού (ξαφνικό έντονο φόβο με ταχυπαλμία, δύσπνοια, τρέμουλο).</li>
+    </ul>
+    <div class="help-box">
+      <p><strong>Αν νιώθετε απελπισία ή σκέφτεστε να βλάψετε τον εαυτό σας</strong>, μιλήστε αμέσως με κάποιον: τη Γραμμή Παρέμβασης για την Αυτοκτονία <strong>1018</strong>, τον γιατρό σας ή, σε άμεσο κίνδυνο, το <strong>112</strong>.</p>
+      <p>Πόνος στο στήθος με δύσπνοια δεν είναι πάντα «άγχος». Αν δεν είστε σίγουροι, καλέστε το <strong>166</strong>.</p>
+    </div>
+    <details>
+      <summary>Η ψυχοθεραπεία βοηθά;</summary>
+      <div class="body"><p>Ναι. Η γνωσιακή-συμπεριφορική θεραπεία και άλλες μορφές ψυχοθεραπείας έχουν πολύ καλά αποτελέσματα στο άγχος και την κατάθλιψη. Το να ζητήσετε βοήθεια είναι ένδειξη δύναμης, όχι αδυναμίας.</p></div>
+    </details>
+    <details>
+      <summary>Πηγές</summary>
+      <div class="body sources"><ul>
+        <li>Levine GN, et al. Psychological Health, Well-Being, and the Mind-Heart-Body Connection: A Scientific Statement From the AHA. Circulation. 2021;143(10):e763–e783.</li>
+        <li>Lloyd-Jones DM, et al. Life's Essential 8. Circulation. 2022;146(5):e18–e43.</li>
+        <li>World Health Organization. Doing What Matters in Times of Stress: An Illustrated Guide. 2020.</li>
+      </ul></div>
+    </details>
+  </section>
+</div>
+<script>
+(()=>{
+const $=s=>document.querySelector('#ez-stress '+s), $$=s=>[...document.querySelectorAll('#ez-stress '+s)];
+const store={get(k,f){try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}catch(e){return f}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function checks(el,items,key,onchange){
+  let s=key?store.get(key,[]):[];
+  function r(){
+    $(el).innerHTML=items.map((x,i)=>`<button type="button" class="chk" data-i="${i}" aria-pressed="${s.includes(i)}"><span class="box">${s.includes(i)?'✓':''}</span><span><strong>${x[0]}</strong><small>${x[1]}</small></span></button>`).join('');
+    $$(el+' .chk').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.i;s=s.includes(i)?s.filter(x=>x!==i):[...s,i];if(key)store.set(key,s);r()}));
+    onchange(s);
+  }
+  r();
+}
+
+/* signs */
+const SG=[
+ ['Σώμα: σφίξιμο σε αυχένα, ώμους, σαγόνι','ή πονοκέφαλοι, στομάχι «κόμπος».'],
+ ['Σώμα: ταχυπαλμία, κούραση','χωρίς να έχω κουραστεί.'],
+ ['Μυαλό: δεν σταματώ να σκέφτομαι','τα ίδια πράγματα ξανά και ξανά.'],
+ ['Μυαλό: εκνευρίζομαι εύκολα','ή δυσκολεύομαι να συγκεντρωθώ.'],
+ ['Ύπνος: αργώ να κοιμηθώ','ή ξυπνάω νωρίς και δεν ξανακοιμάμαι.'],
+ ['Συμπεριφορά: τρώω, καπνίζω ή πίνω περισσότερο','όταν πιέζομαι.'],
+ ['Συμπεριφορά: αποφεύγω ανθρώπους','ή πράγματα που μου άρεσαν.']
+];
+checks('#sg',SG,null,s=>{const m=$('#sg-msg');m.hidden=!s.length;
+  m.textContent=s.length>=4?'Φαίνεται ότι το άγχος σας βαραίνει αρκετά αυτή την περίοδο. Δοκιμάστε τα εργαλεία πιο κάτω και συζητήστε το με την ομάδα μας ή τον γιατρό σας.':'Είναι φυσιολογικό να έχουμε κάποια από αυτά. Τα εργαλεία πιο κάτω θα σας βοηθήσουν να τα προλαβαίνετε.'});
+
+/* breathing 4-6 */
+let mins=3,timer=null;
+const orb=$('#orb'),bt=$('#b-txt'),bm=$('#b-time'),go=$('#b-go');
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+$$('[data-m]').forEach(b=>b.addEventListener('click',()=>{if(timer)return;mins=+b.dataset.m;$$('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x===b));bm.textContent=fmt(mins*60)}));
+function stop(msg){clearInterval(timer);timer=null;orb.className='orb';bt.textContent=msg;bm.textContent=fmt(mins*60);go.textContent='Ξεκινάμε'}
+go.addEventListener('click',()=>{
+  if(timer){stop('Σταματήσατε. Ξαναρχίστε όποτε θέλετε.');return}
+  let left=mins*60,ph=0,tick=0;go.textContent='Σταματάω';
+  const phase=()=>{orb.className='orb '+(ph%2?'out':'in');bt.textContent=ph%2?'Εκπνοή αργά από το στόμα… 6':'Εισπνοή από τη μύτη… 4'};
+  phase();bm.textContent=fmt(left);
+  timer=setInterval(()=>{left--;tick++;bm.textContent=fmt(Math.max(0,left));
+    if(left<=0){stop('Μπράβο! Πώς νιώθετε τώρα;');return}
+    if(tick>=(ph%2?6:4)){tick=0;ph++;phase()}},1000);
+});
+
+/* grounding */
+const G=[[5,'πράγματα που <strong>βλέπετε</strong> γύρω σας. Ονομάστε τα από μέσα σας.'],[4,'πράγματα που <strong>αγγίζετε</strong>: τα ρούχα, την καρέκλα, το πάτωμα κάτω από τα πόδια σας.'],[3,'ήχους που <strong>ακούτε</strong>, κοντά ή μακριά.'],[2,'πράγματα που <strong>μυρίζετε</strong>, ή δύο αγαπημένες σας μυρωδιές.'],[1,'πράγμα που <strong>γεύεστε</strong>, ή μια καλή σκέψη για τον εαυτό σας.']];
+let gi=0;
+function rg(){
+  $('#gdots').innerHTML=G.map((_,i)=>`<i class="${i<gi?'done':''}"></i>`).join('');
+  if(gi>=G.length){$('#g-n').textContent='✓';$('#g-t').innerHTML='Τέλος. Πάρτε μια αργή, βαθιά ανάσα. Είστε εδώ, τώρα.';$('#g-go').textContent='Ξανά από την αρχή';return}
+  $('#g-n').textContent=G[gi][0];$('#g-t').innerHTML='Βρείτε '+G[gi][0]+' '+G[gi][1];$('#g-go').textContent=gi<G.length-1?'Επόμενο':'Τέλος';
+}
+$('#g-go').addEventListener('click',()=>{gi=gi>=G.length?0:gi+1;rg()});rg();
+
+/* toolbox */
+const TB=[
+ ['3 λεπτά αργής αναπνοής','Το πρωί ή όταν νιώσω ένταση.'],
+ ['Περπάτημα 20–30 λεπτά','Ιδανικά στη φύση, στη θάλασσα ή σε πάρκο.'],
+ ['Ένα τηλεφώνημα ή καφές με κάποιον αγαπημένο','Η κοινωνική στήριξη προστατεύει την καρδιά.'],
+ ['15 λεπτά για κάτι που μου αρέσει','Μουσική, ένα όργανο, κηπουρική, μαγείρεμα, διάβασμα.'],
+ ['Γράφω 3 πράγματα που πήγαν καλά σήμερα','Το βράδυ, πριν τον ύπνο.'],
+ ['«Χρόνος ανησυχίας» 15 λεπτά','Γράφω ό,τι με απασχολεί σε συγκεκριμένη ώρα, όχι όλη μέρα.'],
+ ['Οθόνες κλειστές 1 ώρα πριν τον ύπνο','Λιγότερες ειδήσεις και social media το βράδυ.'],
+ ['Λέω «όχι» σε κάτι που δεν μπορώ να σηκώσω','Βάζω όρια χωρίς ενοχές.']
+];
+checks('#tb',TB,'euzoia-stress-toolbox',s=>{$('#tb-msg').textContent=s.length===0?'':s.length<=2?'Τέλεια επιλογή. Ξεκινήστε από αυτά.':'Διαλέξατε '+s.length+'. Ίσως είναι πιο εύκολο να ξεκινήσετε με 1–2.'});
+
+/* quiz */
+const Q=[
+ ['Το άγχος επηρεάζει μόνο το μυαλό, όχι την καρδιά.',false,'Μύθος. Το χρόνιο άγχος ανεβάζει πίεση και παλμούς και συνδέεται με αυξημένο καρδιαγγειακό κίνδυνο.'],
+ ['Λίγα λεπτά αργής αναπνοής μπορούν να με ηρεμήσουν.',true,'Αλήθεια. Η αργή εκπνοή ενεργοποιεί το «φρένο» του νευρικού συστήματος.'],
+ ['Ένα ποτό το βράδυ είναι καλός τρόπος να χαλαρώνω.',false,'Μύθος. Το αλκοόλ χαλάει την ποιότητα του ύπνου και συχνά κάνει το άγχος χειρότερο την επόμενη μέρα.'],
+ ['Η κίνηση βοηθά στο άγχος και στη διάθεση.',true,'Αλήθεια. Ακόμη και ένα γρήγορο περπάτημα βελτιώνει τη διάθεση και τον ύπνο.'],
+ ['Αν ζητήσω βοήθεια από ειδικό, σημαίνει ότι είμαι αδύναμος.',false,'Μύθος. Το να ζητάμε βοήθεια είναι ένδειξη δύναμης. Η ψυχοθεραπεία έχει πολύ καλά αποτελέσματα.']
+];
+let qi=0,sc=0;
+function rq(){
+  const box=$('#quiz-box');
+  if(qi>=Q.length){box.innerHTML=`<p><strong>Σωστές απαντήσεις: ${sc} από ${Q.length}.</strong> ${sc>=4?'Μπράβο!':'Δείτε ξανά τις εξηγήσεις, αξίζει!'}</p><button type="button" class="btn" id="qr" style="align-self:flex-start">Ξανά από την αρχή</button>`;$('#qr').onclick=()=>{qi=0;sc=0;rq()};return}
+  const q=Q[qi];
+  box.innerHTML=`<div class="q-top"><span>Ερώτηση ${qi+1} από ${Q.length}</span><span class="dots">${Q.map((_,i)=>`<i class="${i<qi?'done':''}"></i>`).join('')}</span></div><h3>${q[0]}</h3><div class="opts"><button type="button" data-a="1">Αλήθεια</button><button type="button" data-a="0">Μύθος</button></div><div id="qf"></div>`;
+  $$('#quiz-box .opts button').forEach(b=>b.addEventListener('click',()=>{
+    const ok=(b.dataset.a==='1')===q[1]; if(ok)sc++;
+    $$('#quiz-box .opts button').forEach(x=>{x.disabled=true;if((x.dataset.a==='1')===q[1])x.classList.add('right')});
+    if(!ok)b.classList.add('wrong');
+    $('#qf').innerHTML=`<p class="fb">${q[2]}</p><button type="button" class="btn" id="qn" style="margin-top:.8rem;align-self:flex-start">${qi<Q.length-1?'Επόμενη':'Αποτέλεσμα'}</button>`;
+    $('#qn').onclick=()=>{qi++;rq()};
+  }));
+}
+rq();
+})();
+</script>
+</body></html>
